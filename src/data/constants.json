@@ -1,0 +1,9 @@
+{
+  "interestCategories": ["Food & Drink", "Outdoors", "Creative", "Music", "Mind", "Lifestyle", "Sports", "Play", "Community"],
+  "genders": ["Woman", "Man", "Non-binary", "Prefer not to say"],
+  "pronouns": ["she/her", "he/him", "they/them", "she/they", "he/they", "any pronouns"],
+  "interestedIn": ["Men", "Women", "Everyone"],
+  "lookingFor": ["Long-term partner", "Short-term fun", "New friends", "Open to see"],
+  "ageMin": 21,
+  "ageMax": 45
+}

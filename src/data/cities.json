@@ -1,0 +1,10 @@
+[
+  {"name":"Addis Ababa","country":"Ethiopia","members":12400},
+  {"name":"Nairobi","country":"Kenya","members":18200},
+  {"name":"Dubai","country":"UAE","members":24100},
+  {"name":"London","country":"UK","members":38900},
+  {"name":"Istanbul","country":"Turkey","members":21500},
+  {"name":"Lagos","country":"Nigeria","members":26700},
+  {"name":"New York","country":"USA","members":41200},
+  {"name":"Paris","country":"France","members":29800}
+]

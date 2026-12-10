@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "profileId": "p1", "lastActive": "2h ago", "unread": true, "messages": [
+    { "from": "them", "text": "Okay, your answer about judging how people eat injera was bold. I feel seen and attacked.", "time": "10:12" },
+    { "from": "them", "text": "For the record, I use my hands. Properly. My grandmother taught me.", "time": "10:13" }
+  ] },
+  { "id": "c2", "profileId": "p3", "lastActive": "30m ago", "unread": false, "messages": [
+    { "from": "me", "text": "Street food scouting champion of Nairobi, hmm? What's the current title defense?", "time": "Yesterday" },
+    { "from": "them", "text": "There's a lady outside KICC whose smokies could end wars. Tuesday. I'll show you.", "time": "Yesterday" }
+  ] },
+  { "id": "c3", "profileId": "p6", "lastActive": "1d ago", "unread": true, "messages": [
+    { "from": "them", "text": "You also think tea comes before coffee? Finally, a civilized person.", "time": "Mon" }
+  ] }
+]

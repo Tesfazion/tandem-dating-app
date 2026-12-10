@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  /* Brand — Deep Plum */
+  --color-plum-900: #1E0B30;
+  --color-plum-700: #3A1D5C;
+  --color-plum-100: #EEE7F5;
+  /* Brand — Persimmon */
+  --color-persimmon-500: #FF6B3D;
+  --color-persimmon-700: #C94418;
+  --color-persimmon-100: #FFE6DC;
+  /* Neutrals */
+  --color-cream-50: #FBF7F2;
+  --color-line-200: #E6DFD6;
+  --color-ink-900: #17121C;
+  --color-ink-500: #6B6475;
+  /* Functional only */
+  --color-success: #1F7A55;
+  --color-error: #B3261E;
+  /* Dark mode surfaces */
+  --color-night-950: #140822;
+  --color-night-900: #1E0B30;
+  --color-night-800: #2A1544;
+  --color-night-700: #3A2757;
+  --color-night-text: #F3EEF8;
+  --color-night-muted: #A99CBA;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-cream-50 text-ink-900 font-body antialiased;
+  }
+  :root.dark body {
+    @apply bg-night-950 text-night-text;
+  }
+  h1, h2, h3 {
+    @apply font-display font-medium;
+  }
+  :lang(ar), [dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+  :lang(ar) .font-display {
+    font-family: var(--font-arabic);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-persimmon-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .card-shadow { box-shadow: 0 10px 30px rgba(30, 11, 48, 0.10); }
+  /* Photo readability overlay — the only allowed gradient */
+  .photo-overlay {
+    background: linear-gradient(to top, rgba(30, 11, 48, 0.72) 0%, rgba(30, 11, 48, 0.30) 45%, transparent 75%);
+  }
+  /* Decorative warm blob for hero backgrounds (flat color, no gradient) */
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+}
