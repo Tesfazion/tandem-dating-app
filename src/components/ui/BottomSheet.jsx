@@ -7,7 +7,7 @@ export default function BottomSheet({ open, onClose, title, children }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end bg-plum-900/50"
+          className="fixed inset-0 z-50 flex items-end bg-oxblood-900/50"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -28,11 +28,11 @@ export default function BottomSheet({ open, onClose, title, children }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 flex items-center justify-between border-b border-line-200 dark:border-night-700 bg-white dark:bg-night-900 px-5 py-4">
-              <h2 className="font-display text-lg text-plum-700 dark:text-night-text">{title}</h2>
+              <h2 className="font-display text-lg text-oxblood-700 dark:text-night-text">{title}</h2>
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="h-9 w-9 rounded-full hover:bg-plum-100 dark:hover:bg-night-800"
+                className="h-9 w-9 rounded-full hover:bg-oxblood-100 dark:hover:bg-night-800"
               >
                 ×
               </button>
@@ -44,3 +44,4 @@ export default function BottomSheet({ open, onClose, title, children }) {
     </AnimatePresence>
   )
 }
+

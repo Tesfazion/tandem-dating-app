@@ -24,11 +24,11 @@ export function ToastProvider({ children }) {
             <motion.div
               key={t.id}
               initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className="flex items-center gap-2 rounded-full bg-plum-700 px-4 py-2.5 text-sm text-white card-shadow dark:bg-night-800 dark:text-night-text"
+              className="flex items-center gap-2 rounded-full bg-oxblood-700 px-4 py-2.5 text-sm text-white card-shadow dark:bg-night-800 dark:text-night-text"
             >
               {t.type === 'error'
-                ? <XCircle size={16} strokeWidth={1.75} className="text-persimmon-500" />
-                : <CheckCircle2 size={16} strokeWidth={1.75} className="text-persimmon-500" />}
+                ? <XCircle size={16} strokeWidth={1.75} className="text-saffron-500" />
+                : <CheckCircle2 size={16} strokeWidth={1.75} className="text-saffron-500" />}
               {t.message}
             </motion.div>
           ))}
@@ -39,3 +39,4 @@ export function ToastProvider({ children }) {
 }
 
 export const useToast = () => useContext(ToastContext)
+

@@ -37,7 +37,7 @@ export default function Profile() {
     <AppShell>
       <div className="mx-auto max-w-120 px-4 pb-8 pt-5">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
             Your profile
           </h1>
           <Button
@@ -57,7 +57,7 @@ export default function Profile() {
         />
 
         <div className="mt-4 flex items-center gap-1.5">
-          <h2 className="font-display text-2xl text-plum-700 dark:text-night-text">
+          <h2 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
             {displayName}, {me.age}
           </h2>
           <VerifiedBadge size={20} />
@@ -81,7 +81,7 @@ export default function Profile() {
                 {!c.done && (
                   <button
                     onClick={() => nav("/app/edit-profile")}
-                    className="ms-2 text-xs text-persimmon-700 dark:text-persimmon-500"
+                    className="ms-2 text-xs text-saffron-700 dark:text-saffron-500"
                   >
                     Fix now
                   </button>
@@ -101,7 +101,7 @@ export default function Profile() {
               key={i}
               className="rounded-[20px] border border-line-200 bg-white p-4 dark:border-night-700 dark:bg-night-900"
             >
-              <p className="font-display text-base text-plum-700 dark:text-persimmon-500">
+              <p className="font-display text-base text-oxblood-700 dark:text-saffron-500">
                 {p.q}
               </p>
               <p className="mt-1.5 text-[15px] text-ink-900 dark:text-night-text">
@@ -140,3 +140,4 @@ export default function Profile() {
     </AppShell>
   );
 }
+

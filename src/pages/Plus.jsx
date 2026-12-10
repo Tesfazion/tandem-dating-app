@@ -27,7 +27,7 @@ export default function Plus() {
   return (
     <AppShell>
       <div className="mx-auto max-w-120 px-4 pt-5">
-        <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+        <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
           Tandem Plus
         </h1>
         <p className="mt-1 text-sm text-ink-500 dark:text-night-muted">
@@ -55,12 +55,12 @@ export default function Plus() {
               onClick={() => setTerm(key)}
               className={`relative rounded-[14px] border p-3 text-center text-sm font-medium transition-colors ${
                 term === key
-                  ? "border-plum-700 bg-plum-700 text-white"
+                  ? "border-oxblood-700 bg-oxblood-700 text-white"
                   : "border-line-200 bg-white text-ink-900 dark:border-night-700 dark:bg-night-800 dark:text-night-text"
               }`}
             >
               {p.best && (
-                <span className="absolute -top-2 start-1/2 -translate-x-1/2 rounded-full bg-persimmon-500 px-2 text-[10px] text-ink-900">
+                <span className="absolute -top-2 start-1/2 -translate-x-1/2 rounded-full bg-saffron-500 px-2 text-[10px] text-ink-900">
                   Best value
                 </span>
               )}
@@ -77,12 +77,12 @@ export default function Plus() {
               key={plan.id}
               className={`rounded-[20px] border p-5 ${
                 plan.highlight
-                  ? "border-plum-700 bg-white dark:bg-night-800"
+                  ? "border-oxblood-700 bg-white dark:bg-night-800"
                   : "border-line-200 bg-white dark:border-night-700 dark:bg-night-900"
               }`}
             >
               <div className="flex items-baseline justify-between">
-                <h2 className="font-display text-xl text-plum-700 dark:text-night-text">
+                <h2 className="font-display text-xl text-oxblood-700 dark:text-night-text">
                   {plan.name}
                 </h2>
                 <span className="font-display text-lg text-ink-900 dark:text-night-text">
@@ -97,7 +97,7 @@ export default function Plus() {
                     <Check
                       size={16}
                       strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-persimmon-500"
+                      className="mt-0.5 shrink-0 text-saffron-500"
                     />
                     {f}
                   </li>
@@ -124,3 +124,4 @@ export default function Plus() {
     </AppShell>
   );
 }
+

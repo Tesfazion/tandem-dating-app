@@ -85,7 +85,7 @@ export default function Chat() {
           <button
             onClick={() => nav("/app/matches")}
             aria-label="Back to matches"
-            className="rounded-full p-2 hover:bg-plum-100 dark:hover:bg-night-800"
+            className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             <ChevronLeft size={20} strokeWidth={1.75} />
           </button>
@@ -101,7 +101,7 @@ export default function Chat() {
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Conversation menu"
-            className="rounded-full p-2 hover:bg-plum-100 dark:hover:bg-night-800"
+            className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             <MoreVertical size={20} strokeWidth={1.75} />
           </button>
@@ -115,7 +115,7 @@ export default function Chat() {
         >
           {messages.length === 0 && (
             <div className="py-8 text-center">
-              <p className="font-display text-lg text-plum-700 dark:text-night-text">
+              <p className="font-display text-lg text-oxblood-700 dark:text-night-text">
                 You matched with {profile.name.split(" ")[0]}
               </p>
               <p className="mt-1 text-sm text-ink-500 dark:text-night-muted">
@@ -131,8 +131,8 @@ export default function Chat() {
               <div
                 className={`max-w-[75%] rounded-[18px] px-4 py-2.5 text-[15px] ${
                   m.from === "me"
-                    ? "rounded-br-md bg-persimmon-100 text-ink-900"
-                    : "rounded-bl-md bg-plum-100 text-ink-900 dark:bg-night-800 dark:text-night-text"
+                    ? "rounded-br-md bg-saffron-100 text-ink-900"
+                    : "rounded-bl-md bg-oxblood-100 text-ink-900 dark:bg-night-800 dark:text-night-text"
                 }`}
               >
                 {m.text}
@@ -154,7 +154,7 @@ export default function Chat() {
           ))}
           {typing && (
             <div className="flex justify-start">
-              <div className="flex gap-1 rounded-[18px] rounded-bl-md bg-plum-100 px-4 py-3 dark:bg-night-800">
+              <div className="flex gap-1 rounded-[18px] rounded-bl-md bg-oxblood-100 px-4 py-3 dark:bg-night-800">
                 {[0, 1, 2].map((d) => (
                   <motion.span
                     key={d}
@@ -195,7 +195,7 @@ export default function Chat() {
               showToast("Photo sending is a demo — imagine something nice")
             }
             aria-label="Send a photo"
-            className="rounded-full p-2.5 text-ink-500 hover:bg-plum-100 dark:hover:bg-night-800"
+            className="rounded-full p-2.5 text-ink-500 hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             <ImagePlus size={20} strokeWidth={1.75} />
           </button>
@@ -210,7 +210,7 @@ export default function Chat() {
           <button
             onClick={send}
             aria-label="Send message"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-persimmon-500 text-ink-900 transition-transform active:scale-95 hover:bg-persimmon-700 hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-saffron-500 text-ink-900 transition-transform active:scale-95 hover:bg-saffron-700 hover:text-white"
           >
             <SendHorizontal size={18} strokeWidth={1.75} />
           </button>
@@ -229,7 +229,7 @@ export default function Chat() {
               setMenuOpen(false);
               setConfirm("report");
             }}
-            className="w-full rounded-[14px] px-4 py-3 text-start hover:bg-plum-100 dark:hover:bg-night-800"
+            className="w-full rounded-[14px] px-4 py-3 text-start hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             Report
           </button>
@@ -238,7 +238,7 @@ export default function Chat() {
               setMenuOpen(false);
               setConfirm("block");
             }}
-            className="w-full rounded-[14px] px-4 py-3 text-start hover:bg-plum-100 dark:hover:bg-night-800"
+            className="w-full rounded-[14px] px-4 py-3 text-start hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             Block
           </button>
@@ -247,7 +247,7 @@ export default function Chat() {
               setMenuOpen(false);
               setConfirm("unmatch");
             }}
-            className="w-full rounded-[14px] px-4 py-3 text-start text-error hover:bg-persimmon-100"
+            className="w-full rounded-[14px] px-4 py-3 text-start text-error hover:bg-saffron-100"
           >
             Unmatch
           </button>
@@ -307,3 +307,4 @@ export default function Chat() {
     </AppShell>
   );
 }
+

@@ -6,9 +6,10 @@ export default function Skeleton({ className }) {
     <div
       aria-hidden="true"
       className={cn(
-        'animate-pulse rounded-[20px] bg-plum-100 dark:bg-night-800',
+        'animate-pulse rounded-[20px] bg-oxblood-100 dark:bg-night-800',
         className,
       )}
     />
   )
 }
+

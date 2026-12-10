@@ -127,7 +127,7 @@ function Step({ step, data, set, age }) {
     case "name":
       return (
         <div className="space-y-4">
-          <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
             First, the basics.
           </h1>
           <Input
@@ -152,7 +152,7 @@ function Step({ step, data, set, age }) {
     case "gender":
       return (
         <div className="space-y-6">
-          <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
             About you.
           </h1>
           <Choice
@@ -178,7 +178,7 @@ function Step({ step, data, set, age }) {
     case "city":
       return (
         <div>
-          <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
             Where do you live?
           </h1>
           <p className="mt-2 text-sm text-ink-500">
@@ -204,7 +204,7 @@ function Step({ step, data, set, age }) {
     case "interests":
       return (
         <div>
-          <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
             Pick 5–8 interests.
           </h1>
           <p className="mt-1 text-sm text-ink-500">
@@ -232,7 +232,7 @@ function Step({ step, data, set, age }) {
     case "lookingFor":
       return (
         <div>
-          <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
             What are you looking for?
           </h1>
           <div className="mt-4 space-y-2">
@@ -242,7 +242,7 @@ function Step({ step, data, set, age }) {
                 onClick={() => set({ lookingFor: o })}
                 className={`w-full rounded-[14px] border p-4 text-start text-sm font-medium ${
                   data.lookingFor === o
-                    ? "border-plum-700 bg-plum-100 dark:bg-night-800"
+                    ? "border-oxblood-700 bg-oxblood-100 dark:bg-night-800"
                     : "border-line-200 bg-white dark:border-night-700 dark:bg-night-900"
                 }`}
               >
@@ -255,14 +255,14 @@ function Step({ step, data, set, age }) {
     case "done":
       return (
         <div className="py-10 text-center">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-persimmon-100">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-saffron-100">
             <Sparkles
               size={26}
               strokeWidth={1.75}
-              className="text-persimmon-700"
+              className="text-saffron-700"
             />
           </span>
-          <h1 className="mt-5 font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="mt-5 font-display text-3xl text-oxblood-700 dark:text-night-text">
             You're all set, {data.name}.
           </h1>
           <p className="mt-2 text-sm text-ink-500">
@@ -305,7 +305,7 @@ function PhotosStep({ data, set }) {
   };
   return (
     <div>
-      <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+      <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
         Add your photos.
       </h1>
       <p className="mt-1 text-sm text-ink-500">
@@ -355,7 +355,7 @@ function PromptsStep({ data, set }) {
   };
   return (
     <div>
-      <h1 className="font-display text-3xl text-plum-700 dark:text-night-text">
+      <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">
         Pick 3 prompts.
       </h1>
       <p className="mt-1 text-sm text-ink-500">
@@ -370,8 +370,8 @@ function PromptsStep({ data, set }) {
             disabled={chosen.some((p) => p.q === q) || chosen.length >= 3}
             className={`block w-full rounded-[10px] px-3 py-2 text-start text-sm ${
               chosen.some((p) => p.q === q)
-                ? "bg-plum-700 text-white"
-                : "text-ink-900 hover:bg-plum-100 dark:text-night-text dark:hover:bg-night-800"
+                ? "bg-oxblood-700 text-white"
+                : "text-ink-900 hover:bg-oxblood-100 dark:text-night-text dark:hover:bg-night-800"
             } disabled:opacity-50`}
           >
             {q}
@@ -382,7 +382,7 @@ function PromptsStep({ data, set }) {
       <div className="mt-4 space-y-3">
         {chosen.map((p, i) => (
           <div key={p.q}>
-            <p className="font-display text-base text-plum-700 dark:text-persimmon-500">
+            <p className="font-display text-base text-oxblood-700 dark:text-saffron-500">
               {p.q}
             </p>
             <textarea
@@ -414,3 +414,4 @@ function calcAge(iso) {
   const diff = Date.now() - d.getTime();
   return Math.floor(diff / (365.25 * 24 * 3600 * 1000));
 }
+

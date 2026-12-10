@@ -105,7 +105,7 @@ export default function Discover() {
       <div className="mx-auto flex h-[calc(100vh-140px)] max-w-120 flex-col px-4 pt-4 md:h-[calc(100vh-40px)]">
         {/* Header row */}
         <div className="mb-3 flex items-center justify-between">
-          <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+          <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
             Discover
           </h1>
           <div className="flex items-center gap-2">
@@ -164,17 +164,17 @@ export default function Discover() {
             <button
               onClick={() => decide("super")}
               aria-label="Super like"
-              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-persimmon-500 text-persimmon-700 transition-transform active:scale-95"
+              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-saffron-500 text-saffron-700 transition-transform active:scale-95"
             >
               <Sparkles size={20} strokeWidth={1.75} />
-              <span className="absolute -top-1 -inset-e-1 flex h-5 w-5 items-center justify-center rounded-full bg-plum-700 text-[10px] font-semibold text-white">
+              <span className="absolute -top-1 -inset-e-1 flex h-5 w-5 items-center justify-center rounded-full bg-oxblood-700 text-[10px] font-semibold text-white">
                 {superlikesLeft}
               </span>
             </button>
             <button
               onClick={() => decide("like")}
               aria-label="Like"
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-persimmon-500 text-ink-900 transition-transform active:scale-95 hover:bg-persimmon-700 hover:text-white"
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-saffron-500 text-ink-900 transition-transform active:scale-95 hover:bg-saffron-700 hover:text-white"
             >
               <Heart size={26} strokeWidth={1.75} />
             </button>
@@ -261,3 +261,4 @@ export default function Discover() {
     </AppShell>
   );
 }
+

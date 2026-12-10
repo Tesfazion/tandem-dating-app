@@ -48,7 +48,7 @@ export default function Settings() {
   return (
     <AppShell>
       <div className="mx-auto max-w-120 px-4 pb-10 pt-5">
-        <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+        <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
           {t("settings.title")}
         </h1>
 
@@ -145,7 +145,7 @@ export default function Settings() {
                   </span>
                   <button
                     onClick={() => unblock(id)}
-                    className="text-xs text-persimmon-700 dark:text-persimmon-500"
+                    className="text-xs text-saffron-700 dark:text-saffron-500"
                   >
                     Unblock
                   </button>
@@ -233,3 +233,4 @@ function Row({ label, icon, onClick }) {
     </button>
   );
 }
+

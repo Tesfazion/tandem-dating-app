@@ -8,7 +8,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-plum-900/50 p-0 sm:p-6"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-oxblood-900/50 p-0 sm:p-6"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onClick={onClose}
         >
@@ -20,8 +20,8 @@ export default function Modal({ open, onClose, title, children, footer }) {
             onClick={e => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-xl text-plum-700 dark:text-night-text">{title}</h2>
-              <button onClick={onClose} aria-label="Close" className="rounded-full p-2 hover:bg-plum-100 dark:hover:bg-night-800">
+              <h2 className="font-display text-xl text-oxblood-700 dark:text-night-text">{title}</h2>
+              <button onClick={onClose} aria-label="Close" className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800">
                 <X size={18} strokeWidth={1.75} />
               </button>
             </div>
@@ -33,3 +33,4 @@ export default function Modal({ open, onClose, title, children, footer }) {
     </AnimatePresence>
   )
 }
+

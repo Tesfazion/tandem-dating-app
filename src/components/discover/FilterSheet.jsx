@@ -34,7 +34,7 @@ export default function FilterSheet({ open, onClose, onApply }) {
         <div>
           <p className="mb-1 font-semibold text-ink-900">Maximum distance</p>
           <input type="range" min={1} max={100} value={f.maxDistance} aria-label="Maximum distance in km"
-            onChange={(e) => set({ maxDistance: +e.target.value })} className="w-full accent-persimmon-500" />
+            onChange={(e) => set({ maxDistance: +e.target.value })} className="w-full accent-saffron-500" />
           <p className="text-xs text-ink-500">{f.maxDistance} km</p>
         </div>
 
@@ -63,7 +63,7 @@ export default function FilterSheet({ open, onClose, onApply }) {
         <label className="flex items-center justify-between">
           <span className="font-medium text-ink-900">Verified profiles only</span>
           <input type="checkbox" checked={f.verifiedOnly} onChange={(e) => set({ verifiedOnly: e.target.checked })}
-            className="h-5 w-5 accent-persimmon-500" />
+            className="h-5 w-5 accent-saffron-500" />
         </label>
 
         <div className="flex gap-3 pt-2">
@@ -74,3 +74,4 @@ export default function FilterSheet({ open, onClose, onApply }) {
     </BottomSheet>
   )
 }
+

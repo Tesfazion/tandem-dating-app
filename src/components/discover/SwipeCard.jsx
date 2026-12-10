@@ -37,7 +37,7 @@ export default function SwipeCard({ profile, onDecide, isTop, cardIndex }) {
       {/* Swipe feedback labels */}
       <motion.span
         style={{ opacity: likeOpacity }}
-        className="absolute start-5 top-6 -rotate-12 rounded-full border-2 border-persimmon-500 px-4 py-1 font-display text-xl tracking-widest text-persimmon-500"
+        className="absolute start-5 top-6 -rotate-12 rounded-full border-2 border-saffron-500 px-4 py-1 font-display text-xl tracking-widest text-saffron-500"
       >
         LIKE
       </motion.span>
@@ -81,3 +81,4 @@ export default function SwipeCard({ profile, onDecide, isTop, cardIndex }) {
     </motion.div>
   );
 }
+

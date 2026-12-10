@@ -49,12 +49,12 @@ export default function EditProfile() {
         <button
           onClick={nav}
           aria-label="Back"
-          className="rounded-full p-2 hover:bg-plum-100 dark:hover:bg-night-800"
+          className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
         >
           <ChevronLeft size={20} strokeWidth={1.75} />
         </button>
 
-        <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+        <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
           Edit profile
         </h1>
 
@@ -166,3 +166,4 @@ export default function EditProfile() {
     </AppShell>
   );
 }
+

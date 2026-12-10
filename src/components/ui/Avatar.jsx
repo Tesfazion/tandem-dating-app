@@ -6,7 +6,7 @@ export default function Avatar({ src, alt = '', size = 48, ring = false, classNa
     <span
       className={cn(
         'inline-block shrink-0 overflow-hidden rounded-full',
-        ring && 'ring-2 ring-persimmon-500 ring-offset-2 ring-offset-cream-50 dark:ring-offset-night-950',
+        ring && 'ring-2 ring-saffron-500 ring-offset-2 ring-offset-cream-50 dark:ring-offset-night-950',
         className,
       )}
       style={{ width: size, height: size }}
@@ -15,3 +15,4 @@ export default function Avatar({ src, alt = '', size = 48, ring = false, classNa
     </span>
   )
 }
+

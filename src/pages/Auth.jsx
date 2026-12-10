@@ -57,7 +57,7 @@ export default function Auth() {
             <Logo />
           </Link>
 
-          <h1 className="mt-8 font-display text-3xl text-plum-700 dark:text-night-text">
+          <h1 className="mt-8 font-display text-3xl text-oxblood-700 dark:text-night-text">
             {mode === "signup" ? "Create your account" : "Welcome back"}
           </h1>
           <p className="mt-1 text-sm text-ink-500 dark:text-night-muted">
@@ -89,7 +89,7 @@ export default function Auth() {
                     type="checkbox"
                     checked={agree}
                     onChange={(e) => setAgree(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-persimmon-500"
+                    className="mt-0.5 h-4 w-4 accent-saffron-500"
                   />
                   I confirm I'm 21 or older and accept the community guidelines.
                 </label>
@@ -119,7 +119,7 @@ export default function Auth() {
             {mode === "signup" ? "Already have an account?" : "New to Tandem?"}{" "}
             <button
               onClick={() => setMode(mode === "signup" ? "login" : "signup")}
-              className="font-semibold text-persimmon-700 dark:text-persimmon-500"
+              className="font-semibold text-saffron-700 dark:text-saffron-500"
             >
               {mode === "signup" ? "Log in" : "Create one"}
             </button>
@@ -129,3 +129,4 @@ export default function Auth() {
     </div>
   );
 }
+

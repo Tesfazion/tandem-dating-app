@@ -29,14 +29,14 @@ export default function AppShell({ children }) {
   const cls = ({ isActive }) =>
     `relative flex items-center justify-center gap-1 px-3 py-1 md:h-12 md:w-12 md:p-0 rounded-full transition-colors ${
       isActive
-        ? "text-persimmon-700 md:bg-plum-700 md:text-white dark:text-persimmon-500"
-        : "text-ink-500 hover:text-plum-700 dark:hover:text-night-text"
+        ? "text-saffron-700 md:bg-oxblood-700 md:text-white dark:text-saffron-500"
+        : "text-ink-500 hover:text-oxblood-700 dark:hover:text-night-text"
     }`;
 
   const Badge = ({ n }) =>
     n > 0 ? (
       <span
-        className="absolute top-0 inset-e-0 h-2.5 w-2.5 rounded-full bg-persimmon-500 ring-2 ring-white dark:ring-night-950"
+        className="absolute top-0 inset-e-0 h-2.5 w-2.5 rounded-full bg-saffron-500 ring-2 ring-white dark:ring-night-950"
         aria-hidden="true"
       />
     ) : null;
@@ -85,7 +85,7 @@ export default function AppShell({ children }) {
             key={to}
             to={to}
             className={({ isActive }) =>
-              `relative flex flex-col items-center gap-0.5 px-3 py-1 ${isActive ? "text-persimmon-700 dark:text-persimmon-500" : "text-ink-500"}`
+              `relative flex flex-col items-center gap-0.5 px-3 py-1 ${isActive ? "text-saffron-700 dark:text-saffron-500" : "text-ink-500"}`
             }
             aria-label={t(label)}
           >
@@ -104,3 +104,4 @@ export default function AppShell({ children }) {
     </div>
   );
 }
+

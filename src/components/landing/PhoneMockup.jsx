@@ -12,7 +12,7 @@ export default function PhoneMockup({ variant = "discover", profile, className, 
         y: { repeat: Infinity, duration: 5, ease: "easeInOut", delay },
         opacity: { duration: 0.6, delay },
       }}
-      className={`w-[230px] shrink-0 overflow-hidden rounded-[32px] border-[6px] border-plum-900 bg-white shadow-[0_30px_60px_rgba(30,11,48,0.25)] dark:border-plum-700 ${className || ""}`}
+      className={`w-[230px] shrink-0 overflow-hidden rounded-[32px] border-[6px] border-oxblood-900 bg-white shadow-[0_30px_60px_rgba(30,11,48,0.25)] dark:border-oxblood-700 ${className || ""}`}
     >
       {variant === "discover" ? <DiscoverScreen profile={profile} /> : <ChatScreen profile={profile} />}
     </motion.div>
@@ -50,7 +50,7 @@ function DiscoverScreen({ profile }) {
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow">
           <X size={15} strokeWidth={1.75} className="text-ink-500" />
         </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-persimmon-500 shadow">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-saffron-500 shadow">
           <Heart size={15} strokeWidth={1.75} className="text-ink-900" />
         </span>
       </div>
@@ -80,7 +80,7 @@ function ChatScreen({ profile }) {
           <div key={i} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`}>
             <p
               className={`max-w-[80%] rounded-[12px] px-2.5 py-1.5 text-[9px] leading-snug ${
-                m.from === "me" ? "bg-persimmon-100 text-ink-900" : "bg-plum-100 text-ink-900"
+                m.from === "me" ? "bg-saffron-100 text-ink-900" : "bg-oxblood-100 text-ink-900"
               }`}
             >
               {m.text}
@@ -90,8 +90,9 @@ function ChatScreen({ profile }) {
       </div>
       <div className="flex items-center gap-1.5 border-t border-line-200 bg-white px-3 py-2">
         <span className="h-5 flex-1 rounded-full bg-cream-50" />
-        <span className="h-5 w-5 rounded-full bg-persimmon-500" />
+        <span className="h-5 w-5 rounded-full bg-saffron-500" />
       </div>
     </div>
   );
 }
+

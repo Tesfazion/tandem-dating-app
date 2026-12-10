@@ -22,7 +22,7 @@ export default function Matches() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[480px] px-4 pt-5">
-        <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+        <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
           Matches
         </h1>
 
@@ -105,7 +105,7 @@ export default function Matches() {
                           {c.unread && (
                             <span
                               aria-label="Unread"
-                              className="h-2.5 w-2.5 shrink-0 rounded-full bg-persimmon-500"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full bg-saffron-500"
                             />
                           )}
                         </button>
@@ -121,3 +121,4 @@ export default function Matches() {
     </AppShell>
   );
 }
+

@@ -26,7 +26,7 @@ export default function Likes() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[480px] px-4 pt-5">
-        <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+        <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
           Likes
         </h1>
         <p className="mt-1 text-sm text-ink-500 dark:text-night-muted">
@@ -78,7 +78,7 @@ export default function Likes() {
                     loading="lazy"
                     className="h-56 w-full object-cover blur-md"
                   />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-plum-900/40 text-center">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-oxblood-900/40 text-center">
                     {i === 0 && (
                       <>
                         <Lock
@@ -132,3 +132,4 @@ export default function Likes() {
     </AppShell>
   );
 }
+

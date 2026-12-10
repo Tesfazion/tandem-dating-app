@@ -49,7 +49,7 @@ export default function Notifications() {
   return (
     <AppShell>
       <div className="mx-auto max-w-120 px-4 pt-5">
-        <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">
+        <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
           Notifications
         </h1>
         <ul className="mt-4 divide-y divide-line-200 dark:divide-night-700">
@@ -58,11 +58,11 @@ export default function Notifications() {
               {n.profileId ? (
                 <Avatar src={byId[n.profileId]?.photos[0]} alt="" size={44} />
               ) : (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-plum-100 dark:bg-night-800">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-oxblood-100 dark:bg-night-800">
                   <n.icon
                     size={20}
                     strokeWidth={1.75}
-                    className="text-plum-700 dark:text-persimmon-500"
+                    className="text-oxblood-700 dark:text-saffron-500"
                   />
                 </span>
               )}
@@ -81,3 +81,4 @@ export default function Notifications() {
     </AppShell>
   );
 }
+

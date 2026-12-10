@@ -4,7 +4,7 @@ import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
 
 // Full-screen "It's a match" moment. Confetti uses only brand colors.
-const CONFETTI_COLORS = ["#FF6B3D", "#3A1D5C", "#EEE7F5", "#FFE6DC"];
+const CONFETTI_COLORS = ["#F2A900", "#4A1420", "#F3E4E4", "#FFF1CC"];
 
 export default function MatchOverlay({ me, them, onSayHello, onKeepBrowsing }) {
   // Deterministic confetti values (stable across renders, no Math.random).
@@ -24,7 +24,7 @@ export default function MatchOverlay({ me, them, onSayHello, onKeepBrowsing }) {
     <motion.div
       role="alert"
       aria-live="assertive"
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-plum-900/95 p-6 text-center"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-oxblood-900/95 p-6 text-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -105,3 +105,4 @@ export default function MatchOverlay({ me, them, onSayHello, onKeepBrowsing }) {
     </motion.div>
   );
 }
+

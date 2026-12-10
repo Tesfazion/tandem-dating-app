@@ -13,10 +13,11 @@ export default function ProgressBar({ value, max = 100, label, className }) {
       )}
       <div
         role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
-        className="h-2 w-full overflow-hidden rounded-full bg-plum-100 dark:bg-night-800"
+        className="h-2 w-full overflow-hidden rounded-full bg-oxblood-100 dark:bg-night-800"
       >
-        <div className="h-full rounded-full bg-persimmon-500 transition-all duration-500" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-saffron-500 transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
     </div>
   )
 }
+

@@ -4,7 +4,8 @@ import { BadgeCheck } from 'lucide-react'
 export default function VerifiedBadge({ size = 16 }) {
   return (
     <span title="Verified profile" aria-label="Verified profile">
-      <BadgeCheck size={size} strokeWidth={1.75} className="text-plum-700 dark:text-persimmon-500" />
+      <BadgeCheck size={size} strokeWidth={1.75} className="text-oxblood-700 dark:text-saffron-500" />
     </span>
   )
 }
+

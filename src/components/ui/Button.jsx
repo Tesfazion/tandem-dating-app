@@ -2,9 +2,9 @@ import { cn } from '../../utils/cn'
 
 // Brand pill button. Press scales to 0.96 for a haptic-style feel.
 const variants = {
-  primary: 'bg-persimmon-500 text-ink-900 hover:bg-persimmon-700 hover:text-white',
-  secondary: 'border border-plum-700 text-plum-700 hover:bg-plum-700 hover:text-white',
-  ghost: 'text-plum-700 hover:bg-plum-100 dark:text-night-text dark:hover:bg-night-800',
+  primary: 'bg-saffron-500 text-ink-900 hover:bg-saffron-700 hover:text-white',
+  secondary: 'border border-oxblood-700 text-oxblood-700 hover:bg-oxblood-700 hover:text-white',
+  ghost: 'text-oxblood-700 hover:bg-oxblood-100 dark:text-night-text dark:hover:bg-night-800',
   neutral: 'bg-white border border-line-200 text-ink-900 hover:bg-cream-50',
   danger: 'bg-error text-white hover:opacity-90',
 }
@@ -25,3 +25,4 @@ export default function Button({ children, variant = 'primary', size = 'md', cla
     </button>
   )
 }
+

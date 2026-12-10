@@ -26,7 +26,7 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={location.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-plum-700 dark:text-night-muted">Loading…</div>}>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-oxblood-700 dark:text-night-muted">Loading…</div>}>
           <Routes location={location}>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
@@ -53,10 +53,10 @@ function AnimatedRoutes() {
 function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream-50 p-6 text-center dark:bg-night-950">
-      <p className="font-display text-8xl text-persimmon-500">404</p>
-      <h1 className="font-display text-2xl text-plum-700 dark:text-night-text">This page stepped out for coffee.</h1>
+      <p className="font-display text-8xl text-saffron-500">404</p>
+      <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">This page stepped out for coffee.</h1>
       <p className="text-ink-500 dark:text-night-muted">Nothing here — but plenty of people are waiting on Discover.</p>
-      <a href="/" className="mt-2 inline-flex h-11 items-center rounded-full bg-persimmon-500 px-6 text-sm font-semibold text-ink-900 hover:bg-persimmon-700 hover:text-white">
+      <a href="/" className="mt-2 inline-flex h-11 items-center rounded-full bg-saffron-500 px-6 text-sm font-semibold text-ink-900 hover:bg-saffron-700 hover:text-white">
         Back home
       </a>
     </div>
@@ -80,3 +80,4 @@ export default function App() {
     </ThemeProvider>
   )
 }
+

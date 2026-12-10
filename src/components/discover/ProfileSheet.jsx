@@ -33,7 +33,7 @@ export default function ProfileSheet({ profile, onClose, actions }) {
   return (
     <>
     <motion.div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-plum-900/50 md:items-center md:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-oxblood-900/50 md:items-center md:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -73,7 +73,7 @@ export default function ProfileSheet({ profile, onClose, actions }) {
         {/* Identity */}
         <div className="px-5 pt-4">
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-2xl text-plum-700 dark:text-night-text">
+            <h2 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
               {profile.name}, {profile.age}
             </h2>
             {profile.verified && <VerifiedBadge size={20} />}
@@ -114,7 +114,7 @@ export default function ProfileSheet({ profile, onClose, actions }) {
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-display text-base text-plum-700 dark:text-persimmon-500">
+                  <p className="font-display text-base text-oxblood-700 dark:text-saffron-500">
                     {p.q}
                   </p>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-ink-900 dark:text-night-text">
@@ -132,14 +132,14 @@ export default function ProfileSheet({ profile, onClose, actions }) {
                       : "Like this prompt"
                   }
                   aria-pressed={likedPrompts.includes(i)}
-                  className="shrink-0 rounded-full p-2 hover:bg-persimmon-100 dark:hover:bg-night-700"
+                  className="shrink-0 rounded-full p-2 hover:bg-saffron-100 dark:hover:bg-night-700"
                 >
                   <Heart
                     size={18}
                     strokeWidth={1.75}
                     className={
                       likedPrompts.includes(i)
-                        ? "fill-persimmon-500 text-persimmon-500"
+                        ? "fill-saffron-500 text-saffron-500"
                         : "text-ink-500"
                     }
                   />
@@ -209,3 +209,4 @@ export function LikePassActions({ onLike, onPass, className }) {
     </div>
   );
 }
+
