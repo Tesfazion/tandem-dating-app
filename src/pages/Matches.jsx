@@ -4,17 +4,16 @@ import EmptyState from "../components/ui/EmptyState";
 import Avatar from "../components/ui/Avatar";
 import VerifiedBadge from "../components/ui/VerifiedBadge";
 import Button from "../components/ui/Button";
+import LiveLoadState from "../components/ui/LiveLoadState";
 import { useProfiles } from "../context/ProfilesContext";
-import profiles from "../data/profiles.json";
-
-const byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
 
 // Matches list: new matches row + conversations with last message & unread dot.
 export default function Matches() {
   const nav = useNavigate();
-  const { matchedIds, conversations, profiles: allProfiles } = useProfiles();
+  const { matchedIds, conversations, profiles: allProfiles, liveMode, liveLoading, liveError, retryLiveLoad } = useProfiles();
+  const byId = Object.fromEntries(allProfiles.map((p) => [p.id, p]));
   const myMatches = matchedIds.map((id) => byId[id]).filter(Boolean);
-  const convos = conversations.filter((c) => byId[c.profileId] || byId[c.id]);
+  const convos = conversations.filter((c) => byId[c.profileId] || byId[c.id] || c.profile);
   const newMatches = myMatches.filter(
     (p) => !convos.some((c) => c.profileId === p.id || c.id === p.id),
   );
@@ -26,10 +25,10 @@ export default function Matches() {
           Matches
         </h1>
 
-        {myMatches.length === 0 && convos.length === 0 ? (
+        {liveMode && (liveLoading || liveError) ? <LiveLoadState loading={liveLoading} error={liveError} onRetry={retryLiveLoad} label="Loading matches…" /> : myMatches.length === 0 && convos.length === 0 ? (
           <EmptyState
             title="No matches yet."
-            body="You're all caught up. New people arrive daily."
+            body={liveMode ? "When you and another member both like each other, your match and conversation will appear here." : "This prototype uses a fixed sample deck. Explore the demo profiles to preview matching and chat."}
             action={
               <Button onClick={() => nav("/app/discover")}>
                 Back to Discover
@@ -69,7 +68,7 @@ export default function Matches() {
                 </h2>
                 <ul className="mt-2 divide-y divide-line-200 dark:divide-night-700">
                   {convos.map((c) => {
-                    const p = byId[c.profileId] || byId[c.id] || allProfiles.find((x) => x.id === (c.profileId || c.id));
+                    const p = c.profile || byId[c.profileId] || byId[c.id] || allProfiles.find((x) => x.id === (c.profileId || c.id));
                     if (!p) return null;
                     const last = c.messages?.[c.messages.length - 1];
                     return (

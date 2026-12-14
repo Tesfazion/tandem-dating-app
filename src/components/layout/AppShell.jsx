@@ -6,9 +6,12 @@ import {
   Compass,
   Settings,
   Bell,
+  ShieldCheck,
 } from "lucide-react";
+import DemoNotice from "../ui/DemoNotice";
 import { useLanguage } from "../../context/LanguageContext";
 import { useProfiles } from "../../context/ProfilesContext";
+import { useAuth } from "../../context/AuthContext";
 import {
   LogoMark,
 } from "../ui/Logo";
@@ -24,6 +27,11 @@ const items = [
 export default function AppShell({ children }) {
   const { t } = useLanguage();
   const { conversations, likedMeCount } = useProfiles();
+  const { user } = useAuth();
+  const navItems = [
+    ...items,
+    ...(["moderator", "admin"].includes(user?.role) ? [{ to: "/app/moderation", icon: ShieldCheck, label: "nav.moderation" }] : []),
+  ];
   const unread = conversations.filter((c) => c.unread).length;
 
   const cls = ({ isActive }) =>
@@ -48,7 +56,7 @@ export default function AppShell({ children }) {
         <Link to="/" aria-label="Tandem home" className="mb-6">
           <LogoMark />
         </Link>
-        {items.map(({ to, icon: Icon, label }) => (
+        {navItems.map(({ to, icon: Icon, label }) => (
           <NavLink key={to} to={to} className={cls} aria-label={t(label)}>
             <Icon size={22} strokeWidth={1.75} />
             <Badge
@@ -74,23 +82,30 @@ export default function AppShell({ children }) {
         </div>
       </aside>
 
-      <main className="mx-auto min-h-screen w-full max-w-120 px-0 pb-24 md:ms-20 md:pb-0">
+      <div className="md:ms-20">
+        <DemoNotice />
+      </div>
+      <main className="mx-auto min-h-screen w-full max-w-120 px-0 pb-24 md:pb-0">
         {children}
       </main>
 
       {/* Mobile bottom tabs */}
-      <nav className="safe-bottom fixed bottom-0 inset-x-0 z-40 flex justify-around border-t border-line-200 bg-white py-2 dark:border-night-700 dark:bg-night-900 md:hidden">
-        {items.map(({ to, icon: Icon, label }) => (
+      <nav
+        aria-label="App navigation"
+        className="safe-bottom-nav fixed bottom-0 inset-x-0 z-40 grid border-t border-line-200 bg-white py-2 dark:border-night-700 dark:bg-night-900 md:hidden"
+        style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+      >
+        {navItems.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
-              `relative flex flex-col items-center gap-0.5 px-3 py-1 ${isActive ? "text-saffron-700 dark:text-saffron-500" : "text-ink-500"}`
+              `relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 ${isActive ? "text-saffron-700 dark:text-saffron-500" : "text-ink-500"}`
             }
             aria-label={t(label)}
           >
             <Icon size={22} strokeWidth={1.75} />
-            <span className="text-[10px] font-medium">{t(label)}</span>
+            <span className="max-w-full truncate text-[10px] font-medium">{t(label)}</span>
             <Badge
               n={
                 (to.endsWith("likes") && likedMeCount) ||

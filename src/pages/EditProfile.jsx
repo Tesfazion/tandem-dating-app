@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, PencilLine } from "lucide-react";
 import AppShell from "../components/layout/AppShell";
@@ -19,6 +19,7 @@ export default function EditProfile() {
   const [name, setName] = useState(user?.name || "");
   const [job, setJob] = useState(user?.job || "");
   const [city, setCity] = useState(user?.city || "Addis Ababa");
+  const [lookingFor, setLookingFor] = useState(user?.lookingFor || "Long-term partner");
   const [prompts, setPrompts] = useState(
     user?.prompts || [
       { q: promptsData.prompts[0], a: "" },
@@ -27,6 +28,16 @@ export default function EditProfile() {
     ],
   );
   const [interests, setInterests] = useState(user?.interests || []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    setName(user.name || "");
+    setJob(user.job || "");
+    setCity(user.city || "Addis Ababa");
+    setLookingFor(user.lookingFor || "Long-term partner");
+    if (user.prompts) setPrompts(user.prompts);
+    if (user.interests) setInterests(user.interests);
+  }, [user?.id, user?.name, user?.job, user?.city, user?.lookingFor, user?.prompts, user?.interests]);
 
   const toggleInterest = (name) =>
     setInterests((s) =>
@@ -37,21 +48,37 @@ export default function EditProfile() {
           : s,
     );
 
-  const save = () => {
-    updateUser({ name, job, city, prompts, interests });
-    showToast("Profile updated");
-    nav("/app/profile");
+  const save = async () => {
+    if (!name.trim() || !city.trim()) {
+      showToast("Add a display name and city before saving", "error");
+      return;
+    }
+    if (prompts.filter((prompt) => prompt.a?.trim()).length < 3) {
+      showToast("Answer all three prompts before saving", "error");
+      return;
+    }
+    if (interests.length < 5) {
+      showToast("Choose at least five interests before saving", "error");
+      return;
+    }
+    try {
+      await updateUser({ name: name.trim(), job: job.trim(), city: city.trim(), prompts, interests, lookingFor });
+      showToast("Profile updated");
+      nav("/app/profile");
+    } catch (error) {
+      showToast(error.message || "Could not save your profile. Please retry.", "error");
+    }
   };
 
   return (
     <AppShell>
       <div className="mx-auto max-w-120 px-4 pb-10 pt-5">
         <button
-          onClick={nav}
+          onClick={() => nav(-1)}
           aria-label="Back"
           className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
         >
-          <ChevronLeft size={20} strokeWidth={1.75} />
+          <ChevronLeft className="rtl:rotate-180" size={20} strokeWidth={1.75} />
         </button>
 
         <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
@@ -151,8 +178,8 @@ export default function EditProfile() {
           {constants.lookingFor.map((o) => (
             <Chip
               key={o}
-              selected={(user?.lookingFor || "Long-term partner") === o}
-              onClick={() => updateUser({ lookingFor: o })}
+              selected={lookingFor === o}
+              onClick={() => setLookingFor(o)}
             >
               {o}
             </Chip>

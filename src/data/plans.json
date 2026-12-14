@@ -3,10 +3,11 @@
     "name": "Free",
     "price": { "USD": 0, "EUR": 0, "ETB": 0 },
     "features": [
-      "One like per day... just kidding, 10 likes a day",
       "Unlimited messaging with your matches",
       "Prompt cards so personality comes first",
-      "Filters for age, distance, and city"
+      "Filters for age, distance, and city",
+      "Verification filter",
+      "Like a profile or a specific prompt"
     ]
   },
   "plus": {
@@ -18,12 +19,9 @@
     ],
     "features": [
       "See everyone who liked you",
-      "Unlimited likes",
       "Undo your last pass",
-      "Advanced filters, including verified only",
-      "One profile boost per month"
+      "More Super Likes"
     ]
-  },
-  "rates": { "USD": 1, "EUR": 0.92, "ETB": 118 }
+  }
 }
 

@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Pencil, SlidersHorizontal } from "lucide-react";
 import AppShell from "../components/layout/AppShell";
-import VerifiedBadge from "../components/ui/VerifiedBadge";
 import Chip from "../components/ui/Chip";
 import Button from "../components/ui/Button";
 import ProgressBar from "../components/ui/ProgressBar";
@@ -15,18 +14,32 @@ export default function Profile() {
   const { user } = useAuth();
   const nav = useNavigate();
   const [preview, setPreview] = useState(false);
+  const liveMode = user?.authMode === "supabase";
 
-  // A fictional profile stands in for "me" (mock data only).
-  const me = profiles[0];
-  const displayName = user?.name || me.name.split(" ")[0];
+  const sample = profiles[0];
+  const hideAge = user?.privacyPreferences?.hideAge || false;
+  const me = {
+    ...(liveMode ? {} : sample),
+    ...user,
+    name: user?.name || (liveMode ? "Your name" : "Demo member"),
+    age: hideAge ? null : (ageFromBirthday(user?.birthday) || (liveMode ? null : sample.age)),
+    city: user?.city || (liveMode ? "Add your city" : sample.city),
+    job: user?.job || "Add your work",
+    photos: user?.photos?.length ? user.photos : (liveMode ? [] : sample.photos),
+    prompts: user?.prompts ? user.prompts.filter((prompt) => prompt.a?.trim()) : (liveMode ? [] : sample.prompts),
+    interests: user?.interests ?? (liveMode ? [] : sample.interests),
+    verified: false,
+  };
+  const displayName = user?.name || "Demo member";
+  const hasSamplePhotos = !liveMode && !user?.photos?.length;
 
   const checklist = [
-    { done: true, label: "Photos added" },
+    { done: !!user?.photos?.length, label: "Photos added" },
     {
-      done: (user?.prompts || me.prompts).length >= 3,
+      done: (user?.prompts || []).filter((prompt) => prompt.a?.trim()).length >= 3,
       label: "3 prompts answered",
     },
-    { done: !!user?.bio || true, label: "Basic info" },
+    { done: !!user?.name && !!user?.city && !!user?.birthday, label: "Basic info" },
     { done: !!user?.interests?.length, label: "Interests picked" },
   ];
   const pct = Math.round(
@@ -55,13 +68,14 @@ export default function Profile() {
           loading="lazy"
           className="mt-4 h-72 w-full rounded-[24px] object-cover"
         />
+        {hasSamplePhotos && <p className="mt-2 text-xs text-ink-500 dark:text-night-muted">Sample profile photo shown until you add your own. This prototype uses fictional profiles.</p>}
 
         <div className="mt-4 flex items-center gap-1.5">
           <h2 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
-            {displayName}, {me.age}
+            {displayName}{me.age ? `, ${me.age}` : ""}
           </h2>
-          <VerifiedBadge size={20} />
         </div>
+        <p className="mt-1 text-xs text-ink-500 dark:text-night-muted">Demo profile · not identity verified</p>
         <p className="mt-1 text-sm text-ink-500 dark:text-night-muted">
           {me.city} · {me.job}
         </p>
@@ -96,9 +110,9 @@ export default function Profile() {
           Prompts
         </h3>
         <div className="mt-2 space-y-3">
-          {me.prompts.map((p, i) => (
+          {me.prompts.map((p) => (
             <div
-              key={i}
+              key={p.q}
               className="rounded-[20px] border border-line-200 bg-white p-4 dark:border-night-700 dark:bg-night-900"
             >
               <p className="font-display text-base text-oxblood-700 dark:text-saffron-500">
@@ -139,5 +153,17 @@ export default function Profile() {
       </div>
     </AppShell>
   );
+}
+
+function ageFromBirthday(birthday) {
+  if (!birthday) return null;
+  const birthDate = new Date(`${birthday}T00:00:00`);
+  if (Number.isNaN(birthDate.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const beforeBirthday = today.getMonth() < birthDate.getMonth() ||
+    (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate());
+  if (beforeBirthday) age -= 1;
+  return age >= 21 ? age : null;
 }
 

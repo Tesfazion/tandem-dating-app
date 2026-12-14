@@ -9,14 +9,14 @@ const variants = {
   danger: 'bg-error text-white hover:opacity-90',
 }
 
-const sizes = { sm: 'h-10 px-4 text-sm', md: 'h-11 px-6 text-sm', lg: 'h-13 px-8 text-base' }
+const sizes = { sm: 'h-11 px-4 text-sm', md: 'h-11 px-6 text-sm', lg: 'h-13 px-8 text-base' }
 
 export default function Button({ children, variant = 'primary', size = 'md', className, ...props }) {
   return (
     <button
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200',
-        'active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none',
+        'active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none motion-reduce:transform-none motion-reduce:transition-none',
         variants[variant], sizes[size], className,
       )}
       {...props}

@@ -27,14 +27,15 @@ export default function Chat() {
   const { id } = useParams();
   const nav = useNavigate();
   const { showToast } = useToast();
-  const { conversations, sendMessage, markRead, unmatch } = useProfiles();
+  const { conversations, profiles: allProfiles, liveMode, sendMessage, receiveDemoReply, markRead, unmatch, block, reportMember } = useProfiles();
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirm, setConfirm] = useState(null); // 'report' | 'block' | 'unmatch'
   const endRef = useRef(null);
+  const replyTimer = useRef(null);
 
-  const profile = profiles.find((p) => p.id === id);
+  const profile = allProfiles.find((p) => p.id === id) || (!liveMode ? profiles.find((p) => p.id === id) : null);
   const convo = conversations.find((c) => c.profileId === id || c.id === id);
   const messages = convo?.messages || [];
   const convoId = convo?.id;
@@ -45,21 +46,24 @@ export default function Chat() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, typing]);
+  useEffect(() => () => window.clearTimeout(replyTimer.current), []);
 
-  const send = () => {
-    if (!input.trim()) return;
-    sendMessage(convoId, input.trim());
+  const send = async () => {
+    if (!input.trim() || typing || !convoId) return;
+    try { await sendMessage(convoId, input.trim()); }
+    catch (error) { showToast(error.message || "Message could not be sent", "error"); return; }
     setInput("");
+    if (liveMode) return;
     // Simulated reply: typing 1–3s, then a natural response.
     setTyping(true);
     const delay = 1000 + Math.random() * 2000;
-    setTimeout(() => {
+    replyTimer.current = window.setTimeout(() => {
       setTyping(false);
       const pool = promptsData.replies;
       const text = pool.length
         ? pool[Math.floor(Math.random() * pool.length)]
         : "That deserves a longer reply — tell me more.";
-      sendMessage(convoId, text);
+      receiveDemoReply(convoId, text);
     }, delay);
   };
 
@@ -79,15 +83,15 @@ export default function Chat() {
 
   return (
     <AppShell>
-      <div className="mx-auto flex h-[calc(100vh-100px)] max-w-[480px] flex-col md:h-screen">
+      <div className="chat-screen mx-auto flex max-w-[480px] flex-col">
         {/* Header */}
         <header className="flex items-center gap-3 border-b border-line-200 bg-white px-4 py-3 dark:border-night-700 dark:bg-night-900">
           <button
             onClick={() => nav("/app/matches")}
             aria-label="Back to matches"
-            className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
+            className="min-h-11 min-w-11 rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
-            <ChevronLeft size={20} strokeWidth={1.75} />
+            <ChevronLeft className="rtl:rotate-180" size={20} strokeWidth={1.75} />
           </button>
           <Avatar src={profile.photos[0]} alt={profile.name} size={40} />
           <div className="min-w-0 flex-1">
@@ -101,7 +105,7 @@ export default function Chat() {
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Conversation menu"
-            className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
+            className="min-h-11 min-w-11 rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             <MoreVertical size={20} strokeWidth={1.75} />
           </button>
@@ -109,10 +113,11 @@ export default function Chat() {
 
         {/* Messages */}
         <div
-          className="flex-1 space-y-2 overflow-y-auto px-4 py-4"
+          className="chat-message-list min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4"
           role="log"
           aria-label={`Chat with ${profile.name}`}
         >
+          {!convoId && <p role="note" className="rounded-xl border border-line-200 bg-white p-3 text-xs leading-5 text-ink-500">This sample profile has no conversation. Matches and messages are simulated in this demo.</p>}
           {messages.length === 0 && (
             <div className="py-8 text-center">
               <p className="font-display text-lg text-oxblood-700 dark:text-night-text">
@@ -131,8 +136,8 @@ export default function Chat() {
               <div
                 className={`max-w-[75%] rounded-[18px] px-4 py-2.5 text-[15px] ${
                   m.from === "me"
-                    ? "rounded-br-md bg-saffron-100 text-ink-900"
-                    : "rounded-bl-md bg-oxblood-100 text-ink-900 dark:bg-night-800 dark:text-night-text"
+                    ? "rounded-ee-md bg-saffron-100 text-ink-900"
+                    : "rounded-es-md bg-oxblood-100 text-ink-900 dark:bg-night-800 dark:text-night-text"
                 }`}
               >
                 {m.text}
@@ -154,7 +159,7 @@ export default function Chat() {
           ))}
           {typing && (
             <div className="flex justify-start">
-              <div className="flex gap-1 rounded-[18px] rounded-bl-md bg-oxblood-100 px-4 py-3 dark:bg-night-800">
+              <div className="flex gap-1 rounded-[18px] rounded-es-md bg-oxblood-100 px-4 py-3 dark:bg-night-800">
                 {[0, 1, 2].map((d) => (
                   <motion.span
                     key={d}
@@ -189,13 +194,13 @@ export default function Chat() {
         )}
 
         {/* Composer */}
-        <footer className="flex items-center gap-2 border-t border-line-200 bg-white px-4 py-3 dark:border-night-700 dark:bg-night-900 safe-bottom">
+        <footer className="safe-bottom-composer flex items-center gap-2 border-t border-line-200 bg-white px-4 py-3 dark:border-night-700 dark:bg-night-900">
           <button
             onClick={() =>
               showToast("Photo sending is a demo — imagine something nice")
             }
             aria-label="Send a photo"
-            className="rounded-full p-2.5 text-ink-500 hover:bg-oxblood-100 dark:hover:bg-night-800"
+            className="min-h-11 min-w-11 rounded-full p-2.5 text-ink-500 hover:bg-oxblood-100 dark:hover:bg-night-800"
           >
             <ImagePlus size={20} strokeWidth={1.75} />
           </button>
@@ -203,6 +208,7 @@ export default function Chat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
+            disabled={!convoId || typing}
             placeholder="Message…"
             aria-label="Message"
             className="h-11 flex-1 rounded-[14px] border border-line-200 bg-white px-4 text-base dark:border-night-700 dark:bg-night-800 dark:text-night-text"
@@ -210,6 +216,7 @@ export default function Chat() {
           <button
             onClick={send}
             aria-label="Send message"
+            disabled={!convoId || typing}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-saffron-500 text-ink-900 transition-transform active:scale-95 hover:bg-saffron-700 hover:text-white"
           >
             <SendHorizontal size={18} strokeWidth={1.75} />
@@ -271,23 +278,32 @@ export default function Chat() {
             </Button>
             <Button
               variant={confirm === "report" ? "primary" : "danger"}
-              onClick={() => {
+              onClick={async () => {
                 if (confirm === "unmatch") {
-                  unmatch(convoId);
+                  try { await unmatch(id); } catch (error) { showToast(error.message || "Could not unmatch", "error"); return; }
                   nav("/app/matches");
+                } else if (confirm === "block") {
+                  try { await block(id); } catch (error) { showToast(error.message || "Could not block", "error"); return; }
+                  nav("/app/matches");
+                } else if (confirm === "report" && liveMode) {
+                  try { await reportMember(id, "other", "Reported from conversation"); }
+                  catch (error) { showToast(error.message || "Report could not be submitted", "error"); return; }
+                  showToast("Report submitted for moderator review");
+                  setConfirm(null);
+                  return;
                 }
                 showToast(
                   confirm === "report"
-                    ? "Report sent. Thank you."
+                    ? liveMode ? "Report submitted to the moderation queue." : "No report was sent. This demo has no moderation service."
                     : confirm === "block"
-                      ? "Blocked."
+                      ? "Hidden from this demo's discovery and matches."
                       : "Unmatched.",
                 );
                 setConfirm(null);
               }}
             >
               {confirm === "report"
-                ? "Send report"
+                ? liveMode ? "Submit report" : "Close demo notice"
                 : confirm === "block"
                   ? "Block"
                   : "Unmatch"}
@@ -297,11 +313,11 @@ export default function Chat() {
       >
         <p>
           {confirm === "report" &&
-            "Our team reviews every report. Your name stays private."}
+            (liveMode ? "This report will be stored for authorized moderators. Live emergency response is not available." : "This prototype cannot send or review reports. No moderation team will be notified.")}
           {confirm === "block" &&
-            "They will not be able to see your profile or message you."}
+            "This sample profile will be hidden from demo discovery and matches on this device. No real person is being blocked."}
           {confirm === "unmatch" &&
-            "This removes the match and the whole conversation. It cannot be undone."}
+            "This removes the sample match and conversation from this browser's demo data."}
         </p>
       </Modal>
     </AppShell>

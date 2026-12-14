@@ -12,23 +12,23 @@ import Chip from "../ui/Chip";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import { useToast } from "../ui/Toast";
+import { useProfiles } from "../../context/ProfilesContext";
 import VerifiedBadge from "../ui/VerifiedBadge";
 import { formatDistance } from "../../utils/format";
 import { cn } from "../../utils/cn";
 
 // Full-profile scrollable sheet: photos, prompt cards, interests, looking-for.
 // Each prompt card has a "like this prompt" heart (comment optional).
-export default function ProfileSheet({ profile, onClose, actions }) {
-  const [likedPrompts, setLikedPrompts] = useState([]);
+export default function ProfileSheet({ profile, viewer, onClose, actions }) {
   const [commenting, setCommenting] = useState(null);
   const [comments, setComments] = useState({});
   const [showReport, setShowReport] = useState(false);
   const { showToast } = useToast();
-
-  const togglePromptLike = (i) =>
-    setLikedPrompts((s) =>
-      s.includes(i) ? s.filter((x) => x !== i) : [...s, i],
-    );
+  const { promptReactions, savePromptReaction, removePromptReaction } = useProfiles();
+  const reactions = promptReactions[profile.id] || {};
+  const sharedInterests = viewer?.interests?.length
+    ? profile.interests.filter((interest) => viewer.interests.includes(interest))
+    : [];
 
   return (
     <>
@@ -58,7 +58,7 @@ export default function ProfileSheet({ profile, onClose, actions }) {
               src={src}
               alt={`${profile.name} photo ${i + 1}`}
               loading="lazy"
-              className="h-80 w-[85%] shrink-0 snap-center object-cover first:rounded-tl-[24px] last:rounded-tr-[24px]"
+              className="h-80 w-[85%] shrink-0 snap-center object-cover first:rounded-ss-[24px] last:rounded-se-[24px]"
             />
           ))}
         </div>
@@ -74,7 +74,7 @@ export default function ProfileSheet({ profile, onClose, actions }) {
         <div className="px-5 pt-4">
           <div className="flex items-center gap-1.5">
             <h2 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
-              {profile.name}, {profile.age}
+              {profile.name}{profile.age ? `, ${profile.age}` : ""}
             </h2>
             {profile.verified && <VerifiedBadge size={20} />}
           </div>
@@ -95,6 +95,13 @@ export default function ProfileSheet({ profile, onClose, actions }) {
               <Chip key={it}>{it}</Chip>
             ))}
           </div>
+          {viewer && <section aria-label="Shared sparks" className="mt-4 rounded-2xl border border-[#ead8c9] bg-[#fff5eb] p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8e3f36]">Shared sparks · preview</p>
+            {sharedInterests.length > 0
+              ? <><p className="mt-1.5 text-sm font-medium text-[#32151f]">You both picked</p><div className="mt-2 flex flex-wrap gap-2">{sharedInterests.map((interest) => <Chip key={interest} selected>{interest}</Chip>)}</div></>
+              : <p className="mt-1.5 text-sm leading-5 text-[#71666a]">No shared interest tags yet. Add interests to your demo profile to compare.</p>}
+            <p className="mt-2 text-[10px] leading-4 text-[#71666a]">Shared interests are conversation cues, not a compatibility score or promise.</p>
+          </section>}
           <div className="mt-4 text-sm">
             <span className="text-ink-500 dark:text-night-muted">
               Looking for:{" "}
@@ -121,41 +128,56 @@ export default function ProfileSheet({ profile, onClose, actions }) {
                     {p.a}
                   </p>
                 </div>
-                <button
+                {actions && <button
                   onClick={() => {
-                    togglePromptLike(i);
-                    setCommenting(commenting === i ? null : i);
+                    if (Object.hasOwn(reactions, i)) {
+                      removePromptReaction(profile.id, i);
+                      setCommenting(null);
+                      showToast("Prompt like removed from this local demo.");
+                    } else {
+                      setCommenting(commenting === i ? null : i);
+                      setComments((current) => ({ ...current, [i]: reactions[i] || "" }));
+                    }
                   }}
                   aria-label={
-                    likedPrompts.includes(i)
-                      ? "Unlike prompt"
+                    Object.hasOwn(reactions, i)
+                      ? "Remove prompt like"
                       : "Like this prompt"
                   }
-                  aria-pressed={likedPrompts.includes(i)}
+                  aria-pressed={Object.hasOwn(reactions, i)}
                   className="shrink-0 rounded-full p-2 hover:bg-saffron-100 dark:hover:bg-night-700"
                 >
                   <Heart
                     size={18}
                     strokeWidth={1.75}
                     className={
-                      likedPrompts.includes(i)
+                      Object.hasOwn(reactions, i)
                         ? "fill-saffron-500 text-saffron-500"
                         : "text-ink-500"
                     }
                   />
-                </button>
+                </button>}
               </div>
               {commenting === i && (
-                <input
-                  autoFocus
-                  placeholder="Add a comment…"
-                  className="mt-3 h-10 w-full rounded-[14px] border border-line-200 px-3 text-sm dark:border-night-700 dark:bg-night-900"
-                  value={comments[i] || ""}
-                  onChange={(e) =>
-                    setComments((c) => ({ ...c, [i]: e.target.value }))
-                  }
-                  onBlur={() => setCommenting(null)}
-                />
+                <div className="mt-3">
+                  <label className="sr-only" htmlFor={`prompt-comment-${profile.id}-${i}`}>Optional comment on this prompt</label>
+                  <input
+                    id={`prompt-comment-${profile.id}-${i}`}
+                    placeholder="Add a comment (optional)…"
+                    className="h-10 w-full rounded-[14px] border border-line-200 px-3 text-sm dark:border-night-700 dark:bg-night-900"
+                    value={comments[i] || ""}
+                    maxLength={180}
+                    onChange={(e) => setComments((c) => ({ ...c, [i]: e.target.value }))}
+                  />
+                  <div className="mt-2 flex items-center justify-end gap-2">
+                    <Button variant="neutral" size="sm" onClick={() => setCommenting(null)}>Cancel</Button>
+                    <Button size="sm" onClick={() => {
+                      savePromptReaction(profile.id, i, (comments[i] || "").trim());
+                      setCommenting(null);
+                      showToast("Prompt-like preview saved on this device; no one was notified.");
+                    }}>Send preview</Button>
+                  </div>
+                </div>
               )}
             </div>
           ))}
@@ -174,7 +196,7 @@ export default function ProfileSheet({ profile, onClose, actions }) {
             className="mt-4 flex items-center gap-1.5 text-xs text-ink-500 dark:text-night-muted"
             onClick={() => setShowReport(true)}
           >
-            <ShieldOff size={14} strokeWidth={1.75} /> Report or block
+            <ShieldOff size={14} strokeWidth={1.75} /> Report sample profile
           </button>
         </div>
       </motion.div>
@@ -186,11 +208,11 @@ export default function ProfileSheet({ profile, onClose, actions }) {
       footer={
         <>
           <Button variant="neutral" onClick={() => setShowReport(false)}>Cancel</Button>
-          <Button variant="danger" onClick={() => { setShowReport(false); showToast("Report sent. Our team will review it."); }}>Send report</Button>
+      <Button variant="neutral" onClick={() => { setShowReport(false); showToast("No report was sent. This demo has no moderation service.", "error"); }}>Close demo notice</Button>
         </>
       }
     >
-      <p>Our team reviews every report. Your name stays private.</p>
+      <p>This prototype cannot send or review reports. No moderation team will be notified.</p>
     </Modal>
     </>
   );

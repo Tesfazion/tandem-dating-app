@@ -16,17 +16,17 @@ export default function Modal({ open, onClose, title, children, footer }) {
             role="dialog" aria-modal="true" aria-label={title}
             initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className={cn('w-full sm:max-w-md rounded-t-[20px] sm:rounded-[20px] bg-white dark:bg-night-900 p-6', 'max-h-[85vh] overflow-y-auto')}
+            className={cn('w-full sm:max-w-md rounded-t-[20px] sm:rounded-[20px] bg-white dark:bg-night-900 p-6', 'viewport-dialog overflow-y-auto')}
             onClick={e => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-xl text-oxblood-700 dark:text-night-text">{title}</h2>
-              <button onClick={onClose} aria-label="Close" className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800">
+              <button onClick={onClose} aria-label="Close" className="h-11 w-11 shrink-0 rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800">
                 <X size={18} strokeWidth={1.75} />
               </button>
             </div>
             <div className="text-sm text-ink-500 dark:text-night-muted">{children}</div>
-            {footer && <div className="mt-5 flex justify-end gap-2">{footer}</div>}
+            {footer && <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

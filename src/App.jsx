@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
@@ -6,6 +6,8 @@ import { ThemeProvider } from './context/ThemeContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { ProfilesProvider } from './context/ProfilesContext'
 import { ToastProvider } from './components/ui/Toast'
+import { useAuth } from './context/AuthContext'
+import ErrorBoundary from './components/ui/ErrorBoundary'
 
 const Landing = lazy(() => import('./pages/Landing'))
 const Auth = lazy(() => import('./pages/Auth'))
@@ -20,6 +22,9 @@ const Settings = lazy(() => import('./pages/Settings'))
 const Plus = lazy(() => import('./pages/Plus'))
 const Safety = lazy(() => import('./pages/Safety'))
 const Notifications = lazy(() => import('./pages/Notifications'))
+const Policies = lazy(() => import('./pages/Policies'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Moderation = lazy(() => import('./pages/Moderation'))
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -30,17 +35,20 @@ function AnimatedRoutes() {
           <Routes location={location}>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/app/discover" element={<Discover />} />
-            <Route path="/app/likes" element={<Likes />} />
-            <Route path="/app/matches" element={<Matches />} />
-            <Route path="/app/chat/:id" element={<Chat />} />
-            <Route path="/app/profile" element={<Profile />} />
-            <Route path="/app/edit-profile" element={<EditProfile />} />
-            <Route path="/app/settings" element={<Settings />} />
-            <Route path="/app/plus" element={<Plus />} />
-            <Route path="/app/notifications" element={<Notifications />} />
+            <Route path="/auth/reset" element={<ResetPassword />} />
+            <Route path="/onboarding" element={<DemoGate onboarding><Onboarding /></DemoGate>} />
+            <Route path="/app/discover" element={<DemoGate><Discover /></DemoGate>} />
+            <Route path="/app/likes" element={<DemoGate><Likes /></DemoGate>} />
+            <Route path="/app/matches" element={<DemoGate><Matches /></DemoGate>} />
+            <Route path="/app/chat/:id" element={<DemoGate><Chat /></DemoGate>} />
+            <Route path="/app/profile" element={<DemoGate><Profile /></DemoGate>} />
+            <Route path="/app/edit-profile" element={<DemoGate><EditProfile /></DemoGate>} />
+            <Route path="/app/settings" element={<DemoGate><Settings /></DemoGate>} />
+            <Route path="/app/plus" element={<DemoGate><Plus /></DemoGate>} />
+            <Route path="/app/notifications" element={<DemoGate><Notifications /></DemoGate>} />
+            <Route path="/app/moderation" element={<AuthGate><Moderation /></AuthGate>} />
             <Route path="/safety" element={<Safety />} />
+            <Route path="/policies/:page" element={<Policies />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -49,13 +57,29 @@ function AnimatedRoutes() {
   )
 }
 
+function DemoGate({ children, onboarding = false }) {
+  const { user, sessionReady } = useAuth()
+  if (!sessionReady) return <div className="grid min-h-screen place-items-center bg-cream-50 text-sm text-oxblood-700 dark:bg-night-950 dark:text-night-text" role="status">Restoring your session…</div>
+  if (!user) return <Navigate to="/auth" replace />
+  if (onboarding && user.onboarded) return <Navigate to="/app/discover" replace />
+  if (!onboarding && !user.onboarded) return <Navigate to="/onboarding" replace />
+  return children
+}
+
+function AuthGate({ children }) {
+  const { user, sessionReady } = useAuth()
+  if (!sessionReady) return <div className="grid min-h-screen place-items-center bg-cream-50 text-sm text-oxblood-700 dark:bg-night-950 dark:text-night-text" role="status">Restoring your session…</div>
+  if (!user) return <Navigate to="/auth" replace />
+  return children
+}
+
 // Branded 404
 function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream-50 p-6 text-center dark:bg-night-950">
       <p className="font-display text-8xl text-saffron-500">404</p>
       <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">This page stepped out for coffee.</h1>
-      <p className="text-ink-500 dark:text-night-muted">Nothing here — but plenty of people are waiting on Discover.</p>
+      <p className="text-ink-500 dark:text-night-muted">This page is not part of the Tandem prototype. Return home to explore the demo.</p>
       <a href="/" className="mt-2 inline-flex h-11 items-center rounded-full bg-saffron-500 px-6 text-sm font-semibold text-ink-900 hover:bg-saffron-700 hover:text-white">
         Back home
       </a>
@@ -71,7 +95,7 @@ export default function App() {
           <AuthProvider>
             <ProfilesProvider>
               <BrowserRouter>
-                <AnimatedRoutes />
+                <ErrorBoundary><AnimatedRoutes /></ErrorBoundary>
               </BrowserRouter>
             </ProfilesProvider>
           </AuthProvider>

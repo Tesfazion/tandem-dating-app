@@ -23,7 +23,7 @@ export default function BottomSheet({ open, onClose, title, children }) {
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
             className={cn(
               'w-full max-w-[480px] mx-auto rounded-t-[20px] bg-white dark:bg-night-900',
-              'max-h-[85vh] overflow-y-auto safe-bottom',
+              'viewport-dialog overflow-y-auto safe-bottom-sheet',
             )}
             onClick={(e) => e.stopPropagation()}
           >
@@ -32,7 +32,7 @@ export default function BottomSheet({ open, onClose, title, children }) {
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="h-9 w-9 rounded-full hover:bg-oxblood-100 dark:hover:bg-night-800"
+                className="h-11 w-11 shrink-0 rounded-full hover:bg-oxblood-100 dark:hover:bg-night-800"
               >
                 ×
               </button>

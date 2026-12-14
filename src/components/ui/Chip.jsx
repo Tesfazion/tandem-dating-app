@@ -9,6 +9,7 @@ export default function Chip({ children, selected, onClick, className, ...props 
       aria-pressed={onClick ? !!selected : undefined}
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+        onClick && 'min-h-11',
         selected
           ? 'bg-oxblood-700 text-white'
           : 'bg-oxblood-100 text-oxblood-700 dark:bg-night-800 dark:text-night-text',

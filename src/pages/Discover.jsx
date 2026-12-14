@@ -7,9 +7,11 @@ import SwipeCard from "../components/discover/SwipeCard";
 import ProfileSheet from "../components/discover/ProfileSheet";
 import MatchOverlay from "../components/discover/MatchOverlay";
 import FilterSheet from "../components/discover/FilterSheet";
+import { getActiveFilterLabels } from "../components/discover/filterUtils";
 import BottomSheet from "../components/ui/BottomSheet";
 import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
+import LiveLoadState from "../components/ui/LiveLoadState";
 import { useProfiles } from "../context/ProfilesContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/Toast";
@@ -23,26 +25,42 @@ export default function Discover() {
     like,
     pass,
     superLike,
+    superLikesUsed,
+    isPlus,
     undoLastPass,
     clearNewMatch,
+    resetDemo,
+    passedIds,
+    liveMode,
+    liveLoading,
+    liveError,
+    retryLiveLoad,
   } = useProfiles();
   const [filters, setFilters] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [filterSession, setFilterSession] = useState(0);
   const [openProfile, setOpenProfile] = useState(null);
   const [matched, setMatched] = useState(null);
   const [showUndoUpsell, setShowUndoUpsell] = useState(false);
 
-  const superlikesLeft = 3; // mock allowance; Plus removes limits
+  const superlikesLeft = isPlus ? "∞" : Math.max(0, 3 - superLikesUsed);
+  const activeFilterLabels = getActiveFilterLabels(filters);
+  const openFilterSheet = () => {
+    setFilterSession((session) => session + 1);
+    setShowFilters(true);
+  };
 
   // Deck = profiles not yet passed, optionally filtered.
   const deck = useMemo(() => {
     if (filters) {
       return available.filter(
         (p) =>
-          p.age >= filters.ageMin &&
-          p.age <= filters.ageMax &&
+          (p.age == null || (p.age >= filters.ageMin && p.age <= filters.ageMax)) &&
           p.distanceKm <= filters.maxDistance &&
           (filters.city === "Anywhere" || p.city === filters.city) &&
+          (filters.interestedIn === "Everyone" ||
+            (filters.interestedIn === "Men" && ["man", "men"].includes(p.gender.toLowerCase())) ||
+            (filters.interestedIn === "Women" && ["woman", "women"].includes(p.gender.toLowerCase()))) &&
           (!filters.verifiedOnly || p.verified),
       );
     }
@@ -50,26 +68,29 @@ export default function Discover() {
   }, [available, filters]);
 
   const decide = useCallback(
-    (action) => {
+    async (action) => {
       const current = deck[0];
       if (!current) return;
       if (action === "like") {
-        const isMatch = like(current.id); // context handles ~35% match logic
-        if (isMatch) setMatched(current);
-        else showToast(`You liked ${current.name.split(" ")[0]}`);
+        try {
+          const isMatch = await like(current.id);
+          if (isMatch) setMatched(current);
+          else showToast(`You liked ${current.name.split(" ")[0]}`);
+        } catch (error) { showToast(error.message || "Like could not be sent", "error"); }
       } else if (action === "super") {
-        if (superlikesLeft <= 0) {
+        if (liveMode) { showToast("Super Likes are not available for live accounts yet", "error"); return; }
+        const result = superLike(current.id);
+        if (result.limited) {
           showToast("No super likes left — upgrade to Plus", "error");
           return;
         }
-        superLike(current.id);
-        setMatched(current); // super like always becomes a match here
+        if (result.matched) setMatched(current);
+        else showToast(`Super like sent to ${current.name.split(" ")[0]}. This sample profile has not liked you.`);
       } else {
         pass(current.id);
-        setTimeout(() => setShowUndoUpsell(true), 400);
       }
     },
-    [deck, like, pass, superLike, superlikesLeft, showToast],
+    [deck, like, pass, superLike, showToast, liveMode],
   );
 
   // Keyboard alternatives for swiping (accessibility).
@@ -84,6 +105,14 @@ export default function Discover() {
   }, [openProfile, matched, decide]);
 
   const handleUndo = () => {
+    if (passedIds.length === 0) {
+      showToast("There is no recent pass to undo", "error");
+      return;
+    }
+    if (!isPlus) {
+      setShowUndoUpsell(true);
+      return;
+    }
     undoLastPass();
     showToast("Last pass undone");
   };
@@ -102,7 +131,7 @@ export default function Discover() {
 
   return (
     <AppShell>
-      <div className="mx-auto flex h-[calc(100vh-140px)] max-w-120 flex-col px-4 pt-4 md:h-[calc(100vh-40px)]">
+      <div className="discover-screen mx-auto flex max-w-120 flex-col px-4 pt-4">
         {/* Header row */}
         <div className="mb-3 flex items-center justify-between">
           <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
@@ -112,30 +141,36 @@ export default function Discover() {
             <button
               onClick={handleUndo}
               aria-label="Undo last pass"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 disabled:opacity-40 dark:border-night-700 dark:bg-night-800"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 disabled:opacity-40 dark:border-night-700 dark:bg-night-800"
             >
               <RotateCcw size={18} strokeWidth={1.75} />
             </button>
             <button
-              onClick={() => setShowFilters(true)}
-              aria-label="Open filters"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 dark:border-night-700 dark:bg-night-800"
+              onClick={openFilterSheet}
+              aria-label={activeFilterLabels.length ? `Open filters, ${activeFilterLabels.length} active` : "Open filters"}
+              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 dark:border-night-700 dark:bg-night-800"
             >
-              <SlidersHorizontal size={18} strokeWidth={1.75} />
+              <SlidersHorizontal size={18} strokeWidth={1.75} />{activeFilterLabels.length > 0 && <span className="absolute -end-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-oxblood-700 text-[9px] font-bold text-white">{activeFilterLabels.length}</span>}
             </button>
           </div>
         </div>
+        {activeFilterLabels.length > 0 && <div className="mb-2 flex items-center gap-2 overflow-x-auto text-[11px] text-ink-500" aria-live="polite">
+          <span className="shrink-0 font-semibold">Filters:</span>
+          <span className="truncate">{activeFilterLabels.join(" · ")}</span>
+          <button onClick={() => setFilters(null)} className="shrink-0 font-semibold text-oxblood-700 underline underline-offset-2">Clear</button>
+        </div>}
 
         {/* Card stack */}
-        <div className="relative flex-1">
-          {visible.length === 0 ? (
+        <div className="discover-card-stack relative min-h-0 flex-1">
+          {liveMode && (liveLoading || liveError) ? <LiveLoadState loading={liveLoading} error={liveError} onRetry={retryLiveLoad} label="Loading approved profiles…" /> : visible.length === 0 ? (
             <EmptyState
-              title="You're all caught up."
-              body="New people arrive daily. Adjust your filters or check back tomorrow."
+              title={liveMode ? "No approved profiles yet." : "You're all caught up."}
+              body={liveMode ? "We’ll show people here after their profiles are approved and they match your preferences." : available.length === 0 ? "You have reached the end of this fictional sample deck." : "No sample profiles match these filters. Clear filters to see the full demo deck."}
               action={
-                <Button onClick={() => setShowFilters(true)}>
-                  Adjust filters
-                </Button>
+                <div className="flex flex-col gap-2">
+                  {!liveMode && available.length > 0 && <Button variant="secondary" onClick={() => setFilters(null)}>Clear filters</Button>}
+                  {!liveMode && <Button onClick={() => { resetDemo(); setFilters(null); showToast("Demo deck reset"); }}>Reset demo deck</Button>}
+                </div>
               }
             />
           ) : (
@@ -153,7 +188,7 @@ export default function Discover() {
 
         {/* Action row */}
         {visible.length > 0 && (
-          <div className="flex items-center justify-center gap-4 py-4 safe-bottom">
+          <div className="safe-bottom-action flex items-center justify-center gap-4 py-4">
             <button
               onClick={() => decide("pass")}
               aria-label="Pass"
@@ -187,6 +222,7 @@ export default function Discover() {
         {openProfile && (
           <ProfileSheet
             profile={openProfile}
+            viewer={user}
             onClose={() => setOpenProfile(null)}
             actions={
               <>
@@ -230,8 +266,10 @@ export default function Discover() {
       </AnimatePresence>
 
       <FilterSheet
+        key={filterSession}
         open={showFilters}
         onClose={() => setShowFilters(false)}
+        value={filters}
         onApply={(f) => {
           setFilters(f);
           setShowFilters(false);

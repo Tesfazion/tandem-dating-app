@@ -1,120 +1,68 @@
-<div align="center">
-
-<img src="public/favicon.svg" width="64" alt="Tandem logo" />
-
 # Tandem
 
-**Meet someone worth meeting.**
+**Meet someone worth meeting.** A conversation-first dating product concept built with React 19, Vite, Tailwind CSS 4, and Framer Motion.
 
-A conversation-first international dating app — built as a front-end concept.
+## Current state
 
-`React 19` · `Vite` · `Tailwind CSS 4` · `Framer Motion`
+Tandem has a connected Supabase foundation, but it is **not ready for public launch**. Supabase Auth, profile setup, private photo upload, discovery, likes, reciprocal matches, chat, blocks, reports, account export, account deletion, role-gated photo/report review with private action auditing, member visibility controls, server-persisted quiet hours, and private in-app notifications have implementations. Twenty-three database migrations and two authenticated Edge Functions are deployed. Age-declaration and community-guideline-preview acceptance are recorded against a preview document version; these are not final legal agreements.
 
-</div>
+The app displays a connected-preview notice when Supabase is configured. It calls out the remaining safety and operations limits. When no Supabase environment is configured, the app runs its local demo mode with fictional profiles and simulated actions.
 
----
+The following are still not established: identity or robust age verification, trusted moderator assignment and staffed report review/appeals, content scanning, a public support operation, payment processing, outbound notifications, production hosting, tested backup restoration, and legal approval. Do not onboard public members or charge users until the relevant release gates in [TODO.md](TODO.md) and [PHASE-3-OPERATIONS.md](PHASE-3-OPERATIONS.md) are complete.
 
-> ⚠️ **Front-end concept project with mock data. All profiles are fictional adults (21+).**
-> No backend, no database, no real authentication, no real payments, no real messaging.
+## Product idea
 
-## Why Tandem exists
+Tandem explores a conversation-first introduction: members respond to specific profile prompts, see shared-interest cues, and begin with a more personal opening than a swipe alone. Whether this creates a meaningful advantage over competitors still needs validation with target adults.
 
-Most dating apps make you judge people from one photo. Tandem flips that: profiles are built from photos **and** written prompt cards —
-
-> **"I'll cook you the best shiro of your life, but I will judge how you eat injera."**
-
-— so conversation starts before the first message does. This project is a portfolio-grade exploration of what that product looks and feels like, from the editorial landing page to the simulated chat experience.
-
-## Highlights
-
-| Area | What's inside |
-|---|---|
-| **Landing** | Editorial hero with floating phone mockups, prompt-card storytelling, safety section, cities strip, member stories, pricing preview, FAQ |
-| **Discover** | Swipeable card stack (drag, buttons, or arrow keys), LIKE/PASS labels, per-prompt likes with comments, filter sheet, ~35% match logic, full-screen match moment with brand-colored confetti |
-| **Likes** | Who liked you — 2 visible free, the rest blurred behind the Plus upsell |
-| **Matches & Chat** | Typing indicator, simulated replies from a 40-message response pool, conversation starters built from *their* prompts, read receipts, report / block / unmatch |
-| **Profile** | View as others see it, edit mode with prompt swap, interests (5–8), completeness meter |
-| **Onboarding** | 8 steps, progress bar, 21+ age validation, photo upload with local previews + sample photos |
-| **Settings** | Dark mode, language, notifications, privacy toggles, blocked list, delete-account confirmation |
-| **Tandem Plus** | Free vs Plus comparison, monthly / 3-month / 6-month terms, USD / EUR / ETB selector (fixed mock rates, demo checkout only) |
-| **Safety** | Dedicated Safety Center, verified badges, report/block everywhere, city-level location only (never exact) |
-| **Polish** | Toasts everywhere (never `alert()`), branded 404, skeleton loading, `prefers-reduced-motion` respected, WCAG-AA contrast, keyboard alternatives for every gesture |
-
-## Design system
-
-Only two brand colors, used with restraint:
-
-| | Color | Role |
-|---|---|---|
-| 🟣 | **Deep Plum** `#3A1D5C` | Trust & structure — navbar, headings, selected states |
-| 🟠 | **Persimmon** `#FF6B3D` | The spark — likes, primary CTAs, notification dots |
-| | Warm neutrals | `#FBF7F2` cream, `#E6DFD6` hairlines, `#17121C` ink |
-
-**Typography** — Fraunces (display serif) · Plus Jakarta Sans (UI) · IBM Plex Sans Arabic (RTL)
-**Motion** — spring-based, 200–400ms, press-scale 0.96, one permitted gradient (photo readability only)
-
-## Getting started
+## Local setup
 
 ```bash
-# 1. Install
 npm install
-
-# 2. Run the dev server
-npm run dev        # → http://localhost:5173
-
-# 3. Production build & checks
-npm run build      # production bundle
-npm run lint       # 0 errors
+npm run dev
 ```
 
-**Try this first:** sign up with any email → complete onboarding → like people in Discover until the match moment fires → open a seeded chat and send a message → toggle dark mode + العربية in Settings.
+For local demo mode, leave Supabase variables unset. To use the connected Supabase preview, copy `.env.example` to `.env.local` and use the project's URL and publishable key. The browser publishable key is intended to be public; never put a database password or `service_role` key in a `VITE_` variable.
 
-## Project structure
-
+```bash
+npm run build
+npm run lint
+npm test
 ```
+
+## Main areas
+
+| Area | Current behavior |
+| --- | --- |
+| Auth | Local demo account or Supabase email/password account, email confirmation, session restore, and password recovery |
+| Onboarding and profile | Profile fields, adult self-declaration, user-selected photo upload to private storage, and profile completion checks |
+| Discovery | Fictional local profiles in demo mode; approved, discoverable profiles from Supabase in connected mode |
+| Likes and matches | Local demo state or persisted Supabase likes and reciprocal matches |
+| Chat | Simulated local replies in demo mode; persisted messages, Realtime updates, read receipts, block, report, and history-preserving unmatch in connected mode |
+| Settings | Local demo settings or connected privacy/preferences, visibility, quiet hours, export, and account-deletion controls |
+| Tandem Plus | Pricing preview only; no charges or active paid entitlements |
+| Safety and policies | Guidance and policy previews; no staffed safety operation or legal review |
+
+## Repository map
+
+```text
 src/
-├── assets/            Logo mark, favicon
-├── components/
-│   ├── ui/            Button · Chip · Input · Toggle · Modal · BottomSheet
-│   │                  Toast · Avatar · ProgressBar · Skeleton · Logo · EmptyState
-│   ├── layout/        AppShell (mobile tab bar + desktop side nav)
-│   ├── discover/      SwipeCard · ProfileSheet · MatchOverlay · FilterSheet
-│   └── landing/       PhoneMockup · PromptCard
-├── context/           Auth · Profiles (likes/matches/chat) · Theme · Language
-├── data/              40 fictional profiles · 30 prompts · 40 replies ·
-│                      conversations · plans · cities · stories · faq · constants
-├── hooks/             useLocalStorage (try/catch wrapped)
-├── i18n/              en.json · ar.json (full RTL support)
-├── pages/             Landing · Auth · Onboarding · Discover · Likes · Matches ·
-│                      Chat · Profile · EditProfile · Settings · Plus · Safety ·
-│                      Notifications
-└── utils/             cn · format helpers
-scripts/
-└── generate-profiles.mjs   One-off mock-data generator
+├── components/   Shared UI, navigation, discovery cards, landing sections
+├── context/      Auth, profiles, theme, and language state
+├── data/         Fictional profiles, prompts, plans, FAQs, and cities
+├── hooks/        Browser state helpers
+├── i18n/         English and Arabic dictionaries
+├── lib/          Supabase client and shared helpers
+└── pages/        Landing, auth, onboarding, discovery, chat, settings, safety, policies
+supabase/
+├── functions/    Authenticated account export and deletion functions
+└── migrations/   Database schema, policies, throttles, and security changes
 ```
 
-## State model
+## Service and release planning
 
-Global state lives in four React contexts, persisted to `localStorage` (wrapped in try/catch):
+- [TODO.md](TODO.md) is the phase checklist and completion bar.
+- [ARCHITECTURE-PROPOSAL.md](ARCHITECTURE-PROPOSAL.md) records the proposed production architecture.
+- [PHASE-3-OPERATIONS.md](PHASE-3-OPERATIONS.md) lists release gates and safe fallbacks.
+- [PHASES-1-6-GENERIC-BASELINE.md](PHASES-1-6-GENERIC-BASELINE.md) contains the clearly labeled generic research, safety, measurement, and growth baseline; it does not claim real-world evidence.
 
-```
-AuthProvider      session (mock, email-only validation)
-ProfilesContext   passes · likes · matches · conversations · blocked · Plus status
-ThemeContext      light / dark
-LanguageContext   en / ar → sets <html dir="rtl" lang="ar">
-```
-
-Chat replies are simulated: after each message you send, a typing indicator runs 1–3s, then a natural-sounding reply is pulled from `data/replies.json`.
-
-## Deployment
-
-The production build in `dist/` is a static SPA — deploy to **Vercel** or **Netlify** with zero config. For client-side routing, add a catch-all rewrite to `index.html` (both platforms do this automatically for Vite apps).
-
----
-
-<div align="center">
-
-Built with React, Tailwind and too much coffee.
-*All 42 profiles are fictional. No real people were swiped in the making of this app.*
-
-</div>
+The local tests, build, and lint commands are not substitutes for a two-member integration trial, accessibility audit, security review, restore drill, legal review, or staffed pilot.

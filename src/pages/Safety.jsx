@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { ChevronLeft, ShieldCheck, MapPin, MessageSquareLock, Handshake } from "lucide-react";
 import Logo from "../components/ui/Logo";
+import DemoNotice from "../components/ui/DemoNotice";
 
 // Public Safety Center: meeting tips, verification, community guidelines.
 const tips = [
-  { icon: MessageSquareLock, title: "Keep it in Tandem at first", body: "Stay on the app until you've had a video call. Scammers push to move to other apps quickly." },
-  { icon: MapPin, title: "Meet in public, tell a friend", body: "First dates in busy places. Share your plan with someone you trust and check in after." },
-  { icon: ShieldCheck, title: "Verification is real", body: "The plum check means the person completed a liveness check — a short selfie video matched to their photos." },
-  { icon: Handshake, title: "You never owe anyone anything", body: "Unmatch or report without explaining. Nobody is entitled to your time." },
+  { icon: MessageSquareLock, title: "Protect your personal details", body: "This demo's chats are simulated. In real life, avoid sharing your home address, financial details, or verification codes with someone you just met." },
+  { icon: MapPin, title: "Plan a safer first meeting", body: "Choose a busy public place, arrange your own transport, and tell someone you trust where you are going." },
+  { icon: ShieldCheck, title: "Verification is not available here", body: "Badges in sample profiles are fictional. This prototype does not check identity or confirm anyone's safety." },
+  { icon: Handshake, title: "Your boundaries matter", body: "You can end a conversation or leave a date at any time. In this demo, report and block actions do not contact a safety team." },
 ];
 
 const guidelines = [
@@ -21,10 +22,11 @@ const guidelines = [
 export default function Safety() {
   return (
     <div className="min-h-screen bg-cream-50 dark:bg-night-950">
+      <DemoNotice />
       <div className="mx-auto max-w-120 px-5 pb-16 pt-6">
         <div className="flex items-center justify-between">
-          <Link to="/app/settings" aria-label="Back to settings" className="rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800">
-            <ChevronLeft size={20} strokeWidth={1.75} />
+          <Link to="/" aria-label="Back to Tandem home" className="min-h-11 min-w-11 rounded-full p-2 hover:bg-oxblood-100 dark:hover:bg-night-800">
+            <ChevronLeft className="rtl:rotate-180" size={20} strokeWidth={1.75} />
           </Link>
           <Logo />
           <span className="w-10" />
@@ -34,8 +36,7 @@ export default function Safety() {
           Safety Center
         </h1>
         <p className="mt-2 max-w-md text-ink-500 dark:text-night-muted">
-          Dating across continents should be exciting, not risky. Here's how we
-          protect you — and how to protect yourself.
+            These general safety tips can help you plan with care. This front-end demo has no live members, identity checks, reporting team, or real-time protections.
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -58,10 +59,15 @@ export default function Safety() {
             ))}
           </ul>
           <p className="mt-4 text-sm text-white/70">
-            Report anyone breaking these from any profile or chat menu. Our team
-            reviews every report.
+            Report and block are not connected to live services. Blocking hides a sample profile in this browser; reports are not sent.
           </p>
         </div>
+        <nav aria-label="Policies and support" className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-oxblood-700 underline-offset-4 dark:text-saffron-500">
+          <Link className="hover:underline" to="/policies/privacy">Privacy overview</Link>
+          <Link className="hover:underline" to="/policies/terms">Terms preview</Link>
+          <Link className="hover:underline" to="/policies/contact">Contact</Link>
+          <Link className="hover:underline" to="/policies/guidelines">Community guidelines</Link>
+        </nav>
       </div>
     </div>
   );

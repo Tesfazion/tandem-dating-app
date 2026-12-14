@@ -24,7 +24,7 @@ export default function MatchOverlay({ me, them, onSayHello, onKeepBrowsing }) {
     <motion.div
       role="alert"
       aria-live="assertive"
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-oxblood-900/95 p-6 text-center"
+      className="fixed inset-0 z-[70] flex flex-col items-center overflow-y-auto bg-oxblood-900/95 p-6 text-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -45,6 +45,7 @@ export default function MatchOverlay({ me, them, onSayHello, onKeepBrowsing }) {
         />
       ))}
 
+      <div className="my-auto flex flex-col items-center">
       <div className="relative mb-6 flex items-center">
         <motion.div
           initial={{ scale: 0, rotate: -20 }}
@@ -102,6 +103,7 @@ export default function MatchOverlay({ me, them, onSayHello, onKeepBrowsing }) {
           Keep browsing
         </Button>
       </motion.div>
+      </div>
     </motion.div>
   );
 }
