@@ -26,7 +26,8 @@ export default function Landing() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  const join = () => nav(user?.onboarded ? '/app/discover' : user ? '/onboarding' : '/auth')
+  const join = () => nav(user?.onboarded ? '/app/discover' : user ? '/onboarding' : '/auth?mode=signup')
+  const logIn = () => nav(user?.onboarded ? '/app/discover' : user ? '/onboarding' : '/auth?mode=login')
 
   return (
     <main className="overflow-hidden bg-[#fbf8f3] text-[#241b20] selection:bg-[#f3aa91] selection:text-[#32151f]">
@@ -40,7 +41,7 @@ export default function Landing() {
             <a className="transition hover:text-[#a5483b]" href="#faq">FAQs</a>
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
-            <button onClick={join} className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#46363b] transition hover:bg-white/70">Log in</button>
+            <button onClick={logIn} className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#46363b] transition hover:bg-white/70">Log in</button>
             <Button onClick={join} className="!bg-[#4a1420] !px-6 !text-white hover:!bg-[#321019]">Join Tandem <ArrowRight size={15} /></Button>
           </div>
           <button aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)} className="grid h-11 w-11 place-items-center rounded-full bg-white/80 text-[#4a1420] lg:hidden">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
@@ -48,11 +49,12 @@ export default function Landing() {
         {menuOpen && <nav className="border-t border-[#e9ded6] bg-[#fbf8f3] px-6 py-4 shadow-lg lg:hidden">
           {['Why Tandem|#difference', 'How it works|#how', 'Your safety|#safety', 'FAQs|#faq'].map((item) => { const [label, href] = item.split('|'); return <a key={href} onClick={() => setMenuOpen(false)} href={href} className="block border-b border-[#ece3dd] py-3 text-sm font-semibold">{label}</a> })}
           <button onClick={join} className="mt-4 min-h-11 w-full rounded-full bg-[#4a1420] py-3 text-sm font-bold text-white">Join Tandem <ArrowRight className="ms-2 inline rtl:rotate-180" size={15} /></button>
+          <button onClick={logIn} className="mt-2 min-h-11 w-full rounded-full border border-[#4a1420]/20 py-3 text-sm font-semibold text-[#4a1420]">Already have an account? Log in</button>
         </nav>}
       </header>
 
       <section id="top" className="relative min-h-[760px] h-[min(920px,100svh)] bg-[#29141a]">
-        <img src={heroPhoto} alt="Friends sharing a relaxed evening together" className="absolute inset-0 h-full w-full object-cover object-center" />
+        <img src={heroPhoto} alt="Friends sharing a relaxed evening together" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[58%_center] sm:object-center" />
         <div className="hero-scrim absolute inset-0" />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(32,15,21,.32),transparent_42%)]" />
         <DemoNotice className="absolute left-4 right-4 top-[84px] z-20 mx-auto max-w-[1240px] rounded-xl border-x md:left-10 md:right-10" />
@@ -66,7 +68,7 @@ export default function Landing() {
               <a href="#difference" className="inline-flex h-14 items-center justify-center gap-2 px-4 text-sm font-semibold text-white transition hover:text-[#ffc3a6]">See what makes us different <ArrowDown size={15} /></a>
             </div>
             <div className="mt-12 flex items-center gap-3">
-              <div className="flex -space-x-3">{photos.map((photo, i) => <img key={photo} src={photo} alt="Tandem member" className="h-10 w-10 rounded-full border-2 border-[#563941] object-cover" style={{ zIndex: 3 - i }} />)}</div>
+              <div className="flex -space-x-3">{photos.map((photo, i) => <img key={photo} src={photo} alt="Illustrative profile photo" loading="lazy" decoding="async" className="h-10 w-10 rounded-full border-2 border-[#563941] object-cover" style={{ zIndex: 3 - i }} />)}</div>
               <p className="text-xs leading-5 text-white/80"><span className="font-bold text-white">Made for meaningful connection</span><br />A calmer way to meet, wherever you are.</p>
             </div>
           </div>
@@ -89,7 +91,7 @@ export default function Landing() {
           <div className="absolute -end-3 -top-3 h-40 w-40 rounded-full bg-[#f4d7c4] blur-2xl" />
           <article className="relative overflow-hidden rounded-[28px] bg-white p-4 shadow-[0_28px_80px_rgba(74,20,32,.12)] md:p-6">
             <div className="relative h-[390px] overflow-hidden rounded-[20px] md:h-[480px]">
-              <img src={profiles[0].photos[0]} alt="Abeba, a fictional Tandem member" className="h-full w-full object-cover object-center" />
+              <img src={profiles[0].photos[0]} alt="Abeba, a fictional Tandem member" loading="lazy" decoding="async" className="h-full w-full object-cover object-[center_35%] md:object-center" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1d1114]/85 via-transparent to-transparent" />
               <div className="absolute start-5 top-5 rounded-full border border-white/30 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur">A little more to discover</div>
               <div className="absolute inset-x-5 bottom-5 text-white">
@@ -117,6 +119,29 @@ export default function Landing() {
               { n: '03', title: 'Let a conversation grow', desc: 'Turn a shared detail into a thoughtful hello, then see where it takes you.', icon: <MessageCircle size={20} /> },
             ].map((item) => <article key={item.n} className="group rounded-[22px] border border-[#e4d8cf] bg-[#fbf8f3] p-7 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(74,20,32,.08)] md:p-8"><div className="flex items-center justify-between"><span className="text-xs font-bold tracking-[.18em] text-[#a5483b]">{item.n}</span><span className="grid h-11 w-11 place-items-center rounded-full bg-[#f0e0d4] text-[#4a1420] transition group-hover:bg-[#4a1420] group-hover:text-white">{item.icon}</span></div><h3 className="mt-9 font-display text-2xl text-[#4a1420]">{item.title}</h3><p className="mt-3 text-sm leading-6 text-[#71666a]">{item.desc}</p></article>)}
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="moments-title" className="mx-auto max-w-[1320px] px-6 py-20 md:px-10 md:py-28">
+        <div className="mb-9 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[.2em] text-[#a5483b]">The little things stay with you</p>
+            <h2 id="moments-title" className="max-w-2xl font-display text-4xl leading-tight text-[#4a1420] md:text-6xl">Good stories begin out in the world.</h2>
+          </div>
+          <p className="max-w-sm text-xs leading-5 text-[#71666a]">Illustrative stock photography. People and profiles in this preview are fictional.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+          {[
+            { src: 'https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=1000&q=85&auto=format&fit=crop', alt: 'Friends laughing together outside', label: 'The easy kind of laughter' },
+            { src: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=900&q=85&auto=format&fit=crop', alt: 'Friends sharing a meal around a table', label: 'One more story over dinner' },
+            { src: 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&q=85&auto=format&fit=crop', alt: 'A group of friends making a day of it together', label: 'A day worth remembering' },
+          ].map((photo, index) => (
+            <figure key={photo.src} className={`group relative aspect-[4/5] overflow-hidden rounded-[22px] bg-[#e8ddd5] shadow-[0_16px_40px_rgba(74,20,32,.08)] ${index === 0 ? 'col-span-2 aspect-[16/10] md:col-span-1 md:aspect-[4/5]' : ''}`}>
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1d1114]/75 via-transparent to-transparent" />
+              <figcaption className="absolute inset-x-4 bottom-4 font-display text-lg leading-snug text-white sm:inset-x-5 sm:bottom-5 sm:text-xl">{photo.label}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

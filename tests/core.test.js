@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { passwordPolicyError } from "../src/lib/passwordPolicy.js";
+import { getAuthValidationErrors } from "../src/lib/authValidation.js";
 import { DEFAULT_FILTERS, getActiveFilterLabels } from "../src/components/discover/filterUtils.js";
 import { calculateAge } from "../src/utils/date.js";
 
@@ -10,6 +11,24 @@ test("password policy requires length, mixed case, number, and symbol", () => {
   assert.match(passwordPolicyError("LongPassword!!"), /number/);
   assert.match(passwordPolicyError("LongPassword1"), /symbol/);
   assert.equal(passwordPolicyError("LongPassword1!"), "");
+});
+
+test("valid sign-up details pass authentication validation", () => {
+  assert.deepEqual(getAuthValidationErrors({
+    email: "person@example.com",
+    password: "LongPassword1!",
+    mode: "signup",
+    agree: true,
+  }), {});
+});
+
+test("sign-in requires a password without requiring sign-up consent", () => {
+  assert.deepEqual(getAuthValidationErrors({
+    email: "person@example.com",
+    password: "",
+    mode: "login",
+    agree: false,
+  }), { password: "Enter your password." });
 });
 
 test("default discovery filters have no active labels", () => {
