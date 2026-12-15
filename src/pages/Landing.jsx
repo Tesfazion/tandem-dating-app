@@ -8,6 +8,7 @@ import cities from '../data/cities.json'
 import faq from '../data/faq.json'
 import { useAuth } from '../context/AuthContext'
 import DemoNotice from '../components/ui/DemoNotice'
+import { supabaseConfigured } from '../lib/supabase'
 
 const heroPhoto = 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1800&q=88&auto=format&fit=crop'
 const photos = [
@@ -60,7 +61,7 @@ export default function Landing() {
         <DemoNotice className="absolute left-4 right-4 top-[84px] z-20 mx-auto max-w-[1240px] rounded-xl border-x md:left-10 md:right-10" />
         <div className="relative mx-auto flex h-full max-w-[1320px] items-center px-6 pb-12 pt-28 md:px-10">
           <div className="max-w-[670px] text-white">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[.12em] backdrop-blur-md"><Sparkles size={14} className="text-[#ffc3a6]" /> Prototype preview · fictional profiles</div>
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[.12em] backdrop-blur-md"><Sparkles size={14} className="text-[#ffc3a6]" /> {supabaseConfigured ? 'Connected preview · fictional sample profiles' : 'Local preview · fictional profiles'}</div>
             <h1 className="font-display text-[clamp(3.7rem,8vw,7.4rem)] leading-[.93] tracking-[-.045em]">A good story<br />starts <span className="italic text-[#ffc3a6]">with a question.</span></h1>
             <p className="mt-7 max-w-[465px] text-base leading-7 text-white/85 md:text-lg">Meet people through the things you say, the life you want, and the little details that make you, you.</p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -161,8 +162,8 @@ export default function Landing() {
           <div className="grid gap-3 sm:grid-cols-2">
             {[
               { icon: <CheckCircle2 size={18} />, title: 'Verification is a concept', body: 'This preview has no live identity checks.' },
-              { icon: <LockKeyhole size={18} />, title: 'No live location data', body: 'The demo uses fictional city and distance details.' },
-              { icon: <ShieldCheck size={18} />, title: 'Your boundaries matter', body: 'Report and block controls are only local demo interactions.' },
+              { icon: <LockKeyhole size={18} />, title: 'Location stays opt-in', body: 'Connected location sharing is being prepared for matched chats. It will require consent, expire automatically, and never run in the background.' },
+              { icon: <ShieldCheck size={18} />, title: 'Your boundaries matter', body: supabaseConfigured ? 'Connected block and report actions are available, but reports do not yet have a staffed review team.' : 'Report and block controls in local preview do not contact a real moderation team.' },
               { icon: <Heart size={18} />, title: 'Meet at your pace', body: 'You decide when and how to take things further.' },
             ].map((item) => <div key={item.title} className="rounded-2xl border border-white/15 bg-white/[.05] p-5"><div className="text-[#f3b49e]">{item.icon}</div><h3 className="mt-4 text-sm font-bold">{item.title}</h3><p className="mt-1.5 text-xs leading-5 text-white/65">{item.body}</p></div>)}
           </div>
@@ -188,7 +189,7 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-[#e8ddd5] bg-[#f3eee8] px-6 py-10 md:px-10">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"><div><Logo /><p className="mt-2 text-[11px] text-[#817377]">Meet someone worth meeting.</p></div><div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-[#5f5055]"><a href="#difference" className="hover:text-[#a5483b]">Our approach</a><a href="/safety" className="hover:text-[#a5483b]">Safety Center</a><a href="/policies/privacy" className="hover:text-[#a5483b]">Privacy</a><a href="/policies/terms" className="hover:text-[#a5483b]">Terms</a><a href="/policies/contact" className="hover:text-[#a5483b]">Contact</a><a href="/policies/guidelines" className="hover:text-[#a5483b]">Guidelines</a><a href="#faq" className="hover:text-[#a5483b]">FAQs</a><button onClick={join} className="hover:text-[#a5483b]">Join Tandem</button></div><p className="text-[10px] leading-5 text-[#8a7a7d]">Front-end concept · Fictional adult profiles · No real accounts or messages</p></div>
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"><div><Logo /><p className="mt-2 text-[11px] text-[#817377]">Meet someone worth meeting.</p></div><div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-[#5f5055]"><a href="#difference" className="hover:text-[#a5483b]">Our approach</a><a href="/safety" className="hover:text-[#a5483b]">Safety Center</a><a href="/policies/privacy" className="hover:text-[#a5483b]">Privacy</a><a href="/policies/terms" className="hover:text-[#a5483b]">Terms</a><a href="/policies/contact" className="hover:text-[#a5483b]">Contact</a><a href="/policies/guidelines" className="hover:text-[#a5483b]">Guidelines</a><a href="#faq" className="hover:text-[#a5483b]">FAQs</a><button onClick={join} className="hover:text-[#a5483b]">Join Tandem</button></div><p className="text-[10px] leading-5 text-[#8a7a7d]">{supabaseConfigured ? 'Connected service preview · Fictional sample content · Not launch-ready' : 'Local preview · Fictional adult profiles · No real accounts or messages'}</p></div>
       </footer>
     </main>
   )

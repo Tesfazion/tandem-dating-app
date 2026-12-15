@@ -39,6 +39,8 @@ export function ProfilesProvider({ children }) {
   const [isPlus, setIsPlus] = useLocalStorage("tandem_plus", false);
   const [liveProfiles, setLiveProfiles] = useState([]);
   const [liveConversations, setLiveConversations] = useState([]);
+  const [liveLocationShares, setLiveLocationShares] = useState([]);
+  const [liveLocationSharingAvailable, setLiveLocationSharingAvailable] = useState(false);
   const [liveMatchedIds, setLiveMatchedIds] = useState([]);
   const [liveIncomingLikes, setLiveIncomingLikes] = useState([]);
   const [livePassedIds, setLivePassedIds] = useState([]);
@@ -60,6 +62,8 @@ export function ProfilesProvider({ children }) {
     // Clear the previous account's private data before loading this session.
     setLiveProfiles([]);
     setLiveConversations([]);
+    setLiveLocationShares([]);
+    setLiveLocationSharingAvailable(false);
     setLiveMatchedIds([]);
     setLiveIncomingLikes([]);
     setLivePassedIds([]);
@@ -112,11 +116,29 @@ export function ProfilesProvider({ children }) {
         ? await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at").in("conversation_id", convIds).order("created_at")
         : { data: [], error: null };
       if (messageRows.error) throw messageRows.error;
+      const locationTableProbe = await supabase.from("conversation_location_shares").select("id").limit(1);
+      const migrationMissing = ["42P01", "PGRST205"].includes(locationTableProbe.error?.code);
+      if (locationTableProbe.error && !migrationMissing) throw locationTableProbe.error;
+      if (migrationMissing) console.warn("Location sharing is unavailable until its Supabase migration is deployed.");
+      const locationRows = convIds.length && !migrationMissing
+        ? await supabase.from("conversation_location_shares").select("id,conversation_id,sender_id,latitude,longitude,created_at,expires_at").in("conversation_id", convIds).gt("expires_at", new Date().toISOString()).order("created_at")
+        : { data: [], error: null };
+      if (locationRows.error) throw locationRows.error;
       const mappedProfiles = await Promise.all((profileRows || []).map(rowToProfile));
       const mappedMatched = await Promise.all((matchedProfiles || []).map(rowToProfile));
       const profileMap = new Map([...mappedProfiles, ...mappedMatched].map((profile) => [profile.id, profile]));
       if (!active) return;
       setLiveProfiles(mappedProfiles);
+      setLiveLocationShares((locationRows.data || []).map((row) => ({
+        id: row.id,
+        conversationId: row.conversation_id,
+        senderId: row.sender_id,
+        latitude: row.latitude,
+        longitude: row.longitude,
+        createdAt: row.created_at,
+        expiresAt: row.expires_at,
+      })));
+      setLiveLocationSharingAvailable(!migrationMissing);
       setLiveNotifications((notificationRows || []).map((row) => ({
         ...row,
         actorName: profileMap.get(row.actor_id)?.name || "A member",
@@ -158,6 +180,21 @@ export function ProfilesProvider({ children }) {
           setLiveConversations((items) => items.map((conversation) => conversation.id === row.conversation_id && !conversation.messages.some((message) => message.id === row.id)
             ? { ...conversation, unread: row.sender_id !== user.id, messages: [...conversation.messages, { id: row.id, from: row.sender_id === user.id ? "me" : "them", text: row.body, readAt: row.read_at, time: new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }] }
             : conversation));
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "conversation_location_shares" }, ({ new: row }) => {
+          if (new Date(row.expires_at) <= new Date()) return;
+          setLiveLocationShares((items) => items.some((item) => item.id === row.id) ? items : [...items, {
+            id: row.id,
+            conversationId: row.conversation_id,
+            senderId: row.sender_id,
+            latitude: row.latitude,
+            longitude: row.longitude,
+            createdAt: row.created_at,
+            expiresAt: row.expires_at,
+          }]);
+        })
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "conversation_location_shares" }, ({ old: row }) => {
+          setLiveLocationShares((items) => items.filter((item) => item.id !== row.id));
         }).subscribe();
       setLiveLoading(false);
     };
@@ -323,6 +360,36 @@ export function ProfilesProvider({ children }) {
     [liveMode, user?.id, setConversations],
   );
 
+  const shareLocation = useCallback(async (convId, coordinates) => {
+    if (!liveMode) throw new Error("Location sharing requires a connected account");
+    if (!liveLocationSharingAvailable) throw new Error("Location sharing is not available until the database migration is deployed");
+    const { data, error } = await supabase.rpc("share_conversation_location", {
+      p_conversation_id: convId,
+      p_latitude: coordinates.latitude,
+      p_longitude: coordinates.longitude,
+    });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) throw new Error("Location share was not created");
+    const share = {
+      id: row.id,
+      conversationId: row.conversation_id,
+      senderId: row.sender_id,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      createdAt: row.created_at,
+      expiresAt: row.expires_at,
+    };
+    setLiveLocationShares((items) => items.some((item) => item.id === share.id) ? items : [...items, share]);
+  }, [liveMode, liveLocationSharingAvailable]);
+
+  const revokeLocationShare = useCallback(async (shareId) => {
+    if (!liveMode) throw new Error("Location sharing requires a connected account");
+    const { error } = await supabase.from("conversation_location_shares").delete().eq("id", shareId);
+    if (error) throw error;
+    setLiveLocationShares((items) => items.filter((item) => item.id !== shareId));
+  }, [liveMode]);
+
   const reportMember = useCallback(async (subjectId, reason, details) => {
     if (!liveMode) return;
     const { error } = await supabase.from("reports").insert({ reporter_id: user.id, subject_id: subjectId, reason, details });
@@ -461,6 +528,10 @@ export function ProfilesProvider({ children }) {
     superLike,
     undoLastPass,
     sendMessage,
+    locationShares: liveMode ? liveLocationShares : [],
+    locationSharingAvailable: liveMode && liveLocationSharingAvailable,
+    shareLocation,
+    revokeLocationShare,
     reportMember,
     receiveDemoReply,
     markRead,

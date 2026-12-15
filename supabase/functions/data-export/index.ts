@@ -73,9 +73,11 @@ Deno.serve(async (request: Request) => {
     const conversationIds = conversations.map((conversation) => conversation.id);
     const messages = await fetchInChunks(conversationIds, (chunk) => fetchAllRows((from, to) =>
       admin.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at").in("conversation_id", chunk).order("created_at").order("id").range(from, to)));
+    const locationShares = await fetchInChunks(conversationIds, (chunk) => fetchAllRows((from, to) =>
+      admin.from("conversation_location_shares").select("id,conversation_id,sender_id,latitude,longitude,created_at,expires_at").in("conversation_id", chunk).order("created_at").order("id").range(from, to)));
 
     return json({
-      exportVersion: 2,
+      exportVersion: 3,
       exportedAt: new Date().toISOString(),
       account: { id: user.id, email: user.email, createdAt: user.created_at },
       member: member.data,
@@ -88,6 +90,7 @@ Deno.serve(async (request: Request) => {
       matches,
       conversations,
       messages,
+      locationShares,
       blocks,
       notifications,
       reportsSubmitted,

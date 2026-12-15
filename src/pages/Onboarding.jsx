@@ -221,7 +221,7 @@ function Step({ step, data, set, age, liveMode }) {
             Where do you live?
           </h1>
           <p className="mt-2 text-sm text-ink-500">
-            We only ever show your city — never an exact location.
+            Your profile only shows your city. Connected location sharing will be separate, opt-in, and limited to an active match chat.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {cities.map((c) => (

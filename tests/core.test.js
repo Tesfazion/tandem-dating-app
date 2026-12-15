@@ -4,6 +4,7 @@ import { passwordPolicyError } from "../src/lib/passwordPolicy.js";
 import { getAuthValidationErrors } from "../src/lib/authValidation.js";
 import { DEFAULT_FILTERS, getActiveFilterLabels } from "../src/components/discover/filterUtils.js";
 import { calculateAge } from "../src/utils/date.js";
+import { getCurrentLocation, isValidCoordinates } from "../src/lib/geolocation.js";
 
 test("password policy requires length, mixed case, number, and symbol", () => {
   assert.match(passwordPolicyError("Short1!"), /12 characters/);
@@ -57,4 +58,32 @@ test("invalid birth dates do not pass the age gate", () => {
   assert.equal(calculateAge("2005-02-30", new Date(2026, 11, 15)), 0);
   assert.equal(calculateAge("not-a-date", new Date(2026, 11, 15)), 0);
   assert.equal(calculateAge("", new Date(2026, 11, 15)), 0);
+});
+
+test("location sharing accepts only finite geographic coordinates", () => {
+  assert.equal(isValidCoordinates(0, 0), true);
+  assert.equal(isValidCoordinates(-90, -180), true);
+  assert.equal(isValidCoordinates(90, 180), true);
+  assert.equal(isValidCoordinates(Number.NaN, 0), false);
+  assert.equal(isValidCoordinates(90.01, 0), false);
+  assert.equal(isValidCoordinates(0, 180.01), false);
+});
+
+test("location sharing maps browser permission denial to a safe error code", async () => {
+  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const secureContextDescriptor = Object.getOwnPropertyDescriptor(globalThis, "isSecureContext");
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { geolocation: { getCurrentPosition(_success, failure) { failure({ code: 1 }); } } },
+  });
+  Object.defineProperty(globalThis, "isSecureContext", { configurable: true, value: true });
+
+  try {
+    await assert.rejects(getCurrentLocation(), { code: "permission_denied" });
+  } finally {
+    if (navigatorDescriptor) Object.defineProperty(globalThis, "navigator", navigatorDescriptor);
+    else delete globalThis.navigator;
+    if (secureContextDescriptor) Object.defineProperty(globalThis, "isSecureContext", secureContextDescriptor);
+    else delete globalThis.isSecureContext;
+  }
 });

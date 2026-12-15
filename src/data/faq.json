@@ -2,7 +2,7 @@
   {"q":"Is Tandem free to use?","a":"This front-end concept has no real billing. Demo Plus only changes local preview state."},
   {"q":"How does verification work?","a":"Verification is not available in this front-end concept. Any badges shown belong to fictional sample profiles."},
   {"q":"Can I hide my profile?","a":"The Settings control stores a local demo preference. Profile visibility is not connected to a live service."},
-  {"q":"Who can see my exact location?","a":"The demo uses fictional profile cities and distances. It does not collect or share your location."},
+  {"q":"Who can see my exact location?","a":"Local demo mode never collects your location. Connected location sharing is being prepared; after its database migration is deployed, it will require your confirmation in an active match, expire after 15 minutes, and never use background tracking. A recipient may copy it before it expires."},
   {"q":"How do I report someone?","a":"Report controls in the prototype only change demo state and do not contact a moderation team."},
   {"q":"What age range is Tandem for?","a":"Tandem is for adults 21 and over."}
 ]

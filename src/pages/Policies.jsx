@@ -60,7 +60,7 @@ export default function Policies() {
           <Logo />
           <span className="w-10" />
         </header>
-        <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-saffron-700 dark:text-saffron-500">Tandem · Prototype information</p>
+        <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-saffron-700 dark:text-saffron-500">Tandem · Preview policies</p>
         <h1 className="mt-2 font-display text-4xl text-oxblood-700 dark:text-night-text">{policy.title}</h1>
         <p className="mt-3 max-w-2xl text-ink-500 dark:text-night-muted">{policy.intro}</p>
         <div className="mt-8 space-y-4">

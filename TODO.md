@@ -70,6 +70,7 @@ Phase 1's **generic baseline is complete**. Real audience, differentiation, onbo
 - [x] Build mutual matches and conversation records from reciprocal likes in Postgres; connect live discovery, incoming likes, matching, and match lists.
 - [x] Document a generic ranking-preference and explainability study plan; target-user validation remains pending.
 - [x] Implement participant-only messaging, database throttles, Realtime inserts, read receipts, blocks, reports, and history-preserving unmatches.
+- [x] Add opt-in, one-time location sharing inside active matched chats with participant-only access, 15-minute expiry, sender revocation, and no background tracking; Supabase migration deployment and two-member live acceptance remain pending.
 - [x] Document a complete two-member acceptance script for messaging and safety flows; live acceptance remains pending and must use consenting adults aged 21+.
 - [x] Implement private photo uploads and pending-review metadata with owner and approved-profile access policies. Role-gated photo and report review queues write private action audits.
 - [x] Document generic moderator duties, review/appeal workflow, and response severity definitions; named staff, coverage, content-scanning choice, and live rehearsal remain pending.
@@ -81,7 +82,7 @@ Phase 1's **generic baseline is complete**. Real audience, differentiation, onbo
 - [x] Document the Free-plan manual database dump and separate Storage-object backup fallback in [PHASE-3-OPERATIONS.md](PHASE-3-OPERATIONS.md).
 - [x] Document a recurring backup schedule, separate photo-storage backup, isolated restore drill, proposed RPO/RTO, and incident/rollback roles; actual encrypted backups, restore, monitoring, and named ownership remain pending.
 
-Phase 3's **generic baseline is complete**. The connected preview includes Supabase Auth/data flows, 23 migrations, role-gated moderation, approved-media discovery, account controls, private in-app notifications, export/deletion, and audited access controls. The previously observed Supabase check had no critical issues; its sole warning was the Pro-plan leaked-password feature the owner deferred. Payments are deferred to Phase 6 and external notifications are optional. Live production setup and acceptance evidence remain prerequisites to launch; keep public registration closed.
+Phase 3's **generic baseline is complete**. The connected preview includes Supabase Auth/data flows, 23 deployed migrations, role-gated moderation, approved-media discovery, account controls, private in-app notifications, export/deletion, and audited access controls. The opt-in location-sharing migration is authored but not yet deployed or live-accepted. The previously observed Supabase check had no critical issues; its sole warning was the Pro-plan leaked-password feature the owner deferred. Payments are deferred to Phase 6 and external notifications are optional. Live production setup and acceptance evidence remain prerequisites to launch; keep public registration closed.
 
 ## Phase 4 — Trust, safety, privacy, and accessibility
 

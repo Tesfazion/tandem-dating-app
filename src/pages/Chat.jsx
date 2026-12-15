@@ -7,6 +7,7 @@ import {
   SendHorizontal,
   Check,
   CheckCheck,
+  MapPin,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import AppShell from "../components/layout/AppShell";
@@ -20,6 +21,9 @@ import { useToast } from "../components/ui/Toast";
 import { useProfiles } from "../context/ProfilesContext";
 import profiles from "../data/profiles.json";
 import promptsData from "../data/prompts.json";
+import { getCurrentLocation } from "../lib/geolocation";
+import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 
 // Chat screen: simulated replies, conversation starters from their prompts,
 // read receipts, typing indicator, report/block menu.
@@ -27,11 +31,15 @@ export default function Chat() {
   const { id } = useParams();
   const nav = useNavigate();
   const { showToast } = useToast();
-  const { conversations, profiles: allProfiles, liveMode, sendMessage, receiveDemoReply, markRead, unmatch, block, reportMember } = useProfiles();
+  const { conversations, profiles: allProfiles, liveMode, locationSharingAvailable, locationShares, sendMessage, shareLocation, revokeLocationShare, receiveDemoReply, markRead, unmatch, block, reportMember } = useProfiles();
+  const { t } = useLanguage();
+  const { user } = useAuth();
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirm, setConfirm] = useState(null); // 'report' | 'block' | 'unmatch'
+  const [locationConsentOpen, setLocationConsentOpen] = useState(false);
+  const [sharingLocation, setSharingLocation] = useState(false);
   const endRef = useRef(null);
   const replyTimer = useRef(null);
 
@@ -65,6 +73,31 @@ export default function Chat() {
         : "That deserves a longer reply — tell me more.";
       receiveDemoReply(convoId, text);
     }, delay);
+  };
+
+  const confirmLocationShare = async () => {
+    setLocationConsentOpen(false);
+    setSharingLocation(true);
+    try {
+      const coordinates = await getCurrentLocation();
+      await shareLocation(convoId, coordinates);
+      showToast(t("location.sent"));
+    } catch (error) {
+      console.error("Location share failed", error);
+      showToast(t(`location.error.${error.code || "share_failed"}`), "error");
+    } finally {
+      setSharingLocation(false);
+    }
+  };
+
+  const handleRevokeLocationShare = async (shareId) => {
+    try {
+      await revokeLocationShare(shareId);
+      showToast(t("location.revoked"));
+    } catch (error) {
+      console.error("Location share revocation failed", error);
+      showToast(t("location.error.revoke_failed"), "error");
+    }
   };
 
   if (!profile) {
@@ -157,6 +190,31 @@ export default function Chat() {
               </div>
             </div>
           ))}
+          {liveMode && locationShares.filter((share) => share.conversationId === convoId).map((share) => {
+            const mapUrl = `https://www.openstreetmap.org/?mlat=${share.latitude}&mlon=${share.longitude}#map=16/${share.latitude}/${share.longitude}`;
+            return (
+              <div key={share.id} className={`flex ${share.senderId === user?.id ? "justify-end" : "justify-start"}`}>
+                <div className="max-w-[85%] rounded-[18px] border border-line-200 bg-white p-3 text-sm dark:border-night-700 dark:bg-night-800">
+                  <p className="flex items-center gap-2 font-semibold text-ink-900 dark:text-night-text">
+                    <MapPin size={16} aria-hidden="true" />
+                    {share.senderId === user?.id ? t("location.shared") : t("location.received")}
+                  </p>
+                  <p className="mt-1 text-xs text-ink-500 dark:text-night-muted">
+                    {t("location.expires")} {new Date(share.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                  <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-oxblood-700 underline dark:text-saffron-500">
+                    {t("location.openMap")}
+                  </a>
+                  <p className="text-[11px] text-ink-500 dark:text-night-muted">{t("location.externalMapNotice")}</p>
+                  {share.senderId === user?.id && (
+                    <button onClick={() => handleRevokeLocationShare(share.id)} className="mt-1 min-h-11 text-xs text-error underline">
+                      {t("location.revoke")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
           {typing && (
             <div className="flex justify-start">
               <div className="flex gap-1 rounded-[18px] rounded-es-md bg-oxblood-100 px-4 py-3 dark:bg-night-800">
@@ -195,6 +253,16 @@ export default function Chat() {
 
         {/* Composer */}
         <footer className="safe-bottom-composer flex items-center gap-2 border-t border-line-200 bg-white px-4 py-3 dark:border-night-700 dark:bg-night-900">
+          {liveMode && locationSharingAvailable && convoId && (
+            <button
+              onClick={() => setLocationConsentOpen(true)}
+              disabled={sharingLocation}
+              aria-label={t("location.share")}
+              className="min-h-11 min-w-11 rounded-full p-2.5 text-ink-500 hover:bg-oxblood-100 disabled:opacity-50 dark:hover:bg-night-800"
+            >
+              <MapPin size={20} strokeWidth={1.75} />
+            </button>
+          )}
           <button
             onClick={() =>
               showToast("Photo sending is a demo — imagine something nice")
@@ -223,6 +291,21 @@ export default function Chat() {
           </button>
         </footer>
       </div>
+
+      <Modal
+        open={locationConsentOpen}
+        onClose={() => setLocationConsentOpen(false)}
+        title={t("location.confirmTitle")}
+        footer={
+          <>
+            <Button variant="neutral" onClick={() => setLocationConsentOpen(false)}>{t("common.cancel")}</Button>
+            <Button onClick={confirmLocationShare}>{t("location.confirmShare")}</Button>
+          </>
+        }
+      >
+        <p>{t("location.consent")}</p>
+        <p className="mt-2">{t("location.privacy")}</p>
+      </Modal>
 
       {/* Conversation menu: report / block / unmatch */}
       <BottomSheet
