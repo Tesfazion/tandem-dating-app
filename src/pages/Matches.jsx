@@ -28,7 +28,7 @@ export default function Matches() {
         {liveMode && (liveLoading || liveError) ? <LiveLoadState loading={liveLoading} error={liveError} onRetry={retryLiveLoad} label="Loading matches…" /> : myMatches.length === 0 && convos.length === 0 ? (
           <EmptyState
             title="No matches yet."
-            body={liveMode ? "When you and another member both like each other, your match and conversation will appear here." : "This prototype uses a fixed sample deck. Explore the demo profiles to preview matching and chat."}
+            body="When you and another member both like each other, your match and conversation will appear here."
             action={
               <Button onClick={() => nav("/app/discover")}>
                 Back to Discover

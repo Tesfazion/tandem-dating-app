@@ -12,11 +12,11 @@ export default function Auth() {
   const nav = useNavigate();
   const [searchParams] = useSearchParams();
   const { showToast } = useToast();
-  const { signUp, login, account, supabaseConfigured, requestPasswordReset } = useAuth();
+  const { signUp, login, supabaseConfigured, requestPasswordReset } = useAuth();
   const [mode, setMode] = useState(() => {
     const requestedMode = searchParams.get("mode");
     if (requestedMode === "login" || requestedMode === "signup") return requestedMode;
-    return account ? "login" : "signup";
+    return "signup";
   });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,11 +24,9 @@ export default function Auth() {
   const [errors, setErrors] = useState({});
 
   const [submitting, setSubmitting] = useState(false);
-  const intro = supabaseConfigured
-    ? mode === "login"
-      ? "Sign in with the email and password for your Tandem account."
-      : "Create an account with an email you can access to confirm it."
-    : "Use fictional details. This prototype stores demo profile data in this browser only. Passwords are not checked or saved; do not enter a real password.";
+  const intro = mode === "login"
+    ? "Sign in with the email and password for your Tandem account."
+    : "Create an account with an email you can access to confirm it.";
   const submit = async (event) => {
     event.preventDefault();
     const nextErrors = getAuthValidationErrors({ email, password, mode, agree });
@@ -42,11 +40,7 @@ export default function Auth() {
     try {
       if (mode === "login") {
         const restored = await login(normalizedEmail, password);
-        if (!restored) {
-          setErrors({ form: "No saved local demo profile uses this email. Create a demo profile first." });
-          return;
-        }
-        showToast(supabaseConfigured ? "Signed in" : "Local demo profile restored");
+        showToast("Signed in");
         nav(restored.onboarded ? "/app/discover" : "/onboarding");
         return;
       }
@@ -56,7 +50,7 @@ export default function Auth() {
         setMode("login");
         return;
       }
-      showToast(supabaseConfigured ? "Account created" : "Local demo profile created");
+      showToast("Account created");
       nav("/onboarding");
     } catch (error) {
       setErrors({ form: error.message || "Sign-in failed. Please try again." });
@@ -64,6 +58,19 @@ export default function Auth() {
       setSubmitting(false);
     }
   };
+
+  if (!supabaseConfigured) {
+    return (
+      <div className="min-h-screen bg-cream-50 dark:bg-night-950">
+        <DemoNotice />
+        <main className="mx-auto grid min-h-[70vh] max-w-lg content-center gap-4 px-6 text-center">
+          <h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">Account service unavailable</h1>
+          <p className="text-sm leading-6 text-ink-500 dark:text-night-muted">Configure the connected authentication service to sign in or create your account.</p>
+          <Link to="/" className="mx-auto inline-flex min-h-11 items-center rounded-full bg-saffron-500 px-5 font-semibold text-ink-900">Back to home</Link>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-cream-50 dark:bg-night-950">
@@ -73,32 +80,32 @@ export default function Auth() {
           <img src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=1200&q=80&auto=format&fit=crop" alt="Two friends laughing over coffee" className="h-full w-full object-cover object-[center_42%] md:object-center" />
           <div className="photo-overlay absolute inset-0" />
           <div className="absolute inset-x-5 bottom-4 text-white sm:inset-x-8 sm:bottom-7 md:inset-x-10 md:bottom-10">
-            <p className="font-display text-xl leading-snug sm:text-3xl">“A sample profile for exploring the Tandem concept.”</p>
-            <p className="mt-1.5 text-xs text-white/75 sm:mt-2 sm:text-sm">Fictional people and stories in this demo</p>
+            <p className="font-display text-xl leading-snug sm:text-3xl">“Meet someone who shares your curiosity.”</p>
+            <p className="mt-1.5 text-xs text-white/75 sm:mt-2 sm:text-sm">Start with a real conversation.</p>
           </div>
         </div>
 
         <div className="flex items-center justify-center px-6 py-8 sm:py-12">
           <div className="w-full max-w-sm">
             <Link to="/" aria-label="Tandem home"><Logo /></Link>
-            <h1 className="mt-5 font-display text-3xl text-oxblood-700 dark:text-night-text sm:mt-8">{mode === "signup" ? (supabaseConfigured ? "Create your account" : "Create a demo profile") : (supabaseConfigured ? "Sign in" : "Return to your demo")}</h1>
+            <h1 className="mt-5 font-display text-3xl text-oxblood-700 dark:text-night-text sm:mt-8">{mode === "signup" ? "Create your account" : "Sign in"}</h1>
             <p className="mt-2 text-sm leading-6 text-ink-500 dark:text-night-muted">{intro}</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-              <Input label={supabaseConfigured ? "Email" : "Demo email"} type="email" autoComplete="email" value={email} error={errors.email} onChange={(event) => { setEmail(event.target.value); setErrors((current) => ({ ...current, email: undefined, form: undefined })); }} />
-              <Input label={supabaseConfigured ? "Password" : "Demo-only password field"} type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} error={errors.password} onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined, form: undefined })); }} />
-              {mode === "signup" && supabaseConfigured && <p className="-mt-2 text-xs leading-5 text-ink-500 dark:text-night-muted">Use 12 or more characters with uppercase and lowercase letters, a number, and a symbol. Use a unique password.</p>}
+              <Input label="Email" type="email" autoComplete="email" value={email} error={errors.email} onChange={(event) => { setEmail(event.target.value); setErrors((current) => ({ ...current, email: undefined, form: undefined })); }} />
+              <Input label="Password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} error={errors.password} onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined, form: undefined })); }} />
+              {mode === "signup" && <p className="-mt-2 text-xs leading-5 text-ink-500 dark:text-night-muted">Use 12 or more characters with uppercase and lowercase letters, a number, and a symbol. Use a unique password.</p>}
 
               {mode === "signup" && <div>
                 <label className="flex items-start gap-2 text-sm text-ink-500 dark:text-night-muted">
                   <input type="checkbox" checked={agree} onChange={(event) => { setAgree(event.target.checked); setErrors((current) => ({ ...current, agree: undefined })); }} className="mt-0.5 h-4 w-4 accent-saffron-500" />
-                  <span>I confirm I’m 21 or older and accept the <Link className="font-semibold underline underline-offset-2" to="/policies/guidelines">Community Guidelines preview</Link>. Policy pages are not final legal terms.</span>
+                  <span>I confirm I’m 21 or older and accept the <Link className="font-semibold underline underline-offset-2" to="/policies/guidelines">Community Guidelines</Link>. Tandem’s legal terms are pending review.</span>
                 </label>
                 {errors.agree && <p role="alert" className="mt-1 text-xs text-error">{errors.agree}</p>}
               </div>}
 
               {errors.form && <p role="alert" className="text-sm text-error">{errors.form}</p>}
-              <Button type="submit" size="lg" disabled={submitting} className="w-full">{submitting ? "Please wait…" : mode === "signup" ? (supabaseConfigured ? "Create account" : "Create demo profile") : (supabaseConfigured ? "Sign in" : "Open saved demo")}</Button>
+              <Button type="submit" size="lg" disabled={submitting} className="w-full">{submitting ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</Button>
             </form>
 
             {mode === "login" && supabaseConfigured && <button type="button" className="mt-3 w-full text-end text-xs font-semibold text-oxblood-700 underline underline-offset-2 dark:text-saffron-500" onClick={async () => {
@@ -109,7 +116,7 @@ export default function Auth() {
             }}>Forgot password?</button>}
 
             <p className="mt-6 text-center text-sm text-ink-500 dark:text-night-muted">
-              {mode === "signup" ? "Already have an account?" : "New to this demo?"}{" "}
+              {mode === "signup" ? "Already have an account?" : "New to Tandem?"}{" "}
               <button type="button" onClick={() => { setMode(mode === "signup" ? "login" : "signup"); setErrors({}); }} className="font-semibold text-saffron-700 dark:text-saffron-500">{mode === "signup" ? "Sign in" : "Create a profile"}</button>
             </p>
           </div>

@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import {
-  X,
-  Heart,
-  MapPin,
-  Briefcase,
-  GraduationCap,
-  ShieldOff,
-} from "lucide-react";
+import { X, MapPin, ShieldOff } from "lucide-react";
 import Chip from "../ui/Chip";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
@@ -18,16 +11,15 @@ import { formatDistance } from "../../utils/format";
 import { cn } from "../../utils/cn";
 
 // Full-profile scrollable sheet: photos, prompt cards, interests, looking-for.
-// Each prompt card has a "like this prompt" heart (comment optional).
 export default function ProfileSheet({ profile, viewer, onClose, actions }) {
-  const [commenting, setCommenting] = useState(null);
-  const [comments, setComments] = useState({});
   const [showReport, setShowReport] = useState(false);
+  const [reportReason, setReportReason] = useState("harassment");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
   const { showToast } = useToast();
-  const { promptReactions, savePromptReaction, removePromptReaction } = useProfiles();
-  const reactions = promptReactions[profile.id] || {};
+  const { reportMember } = useProfiles();
   const sharedInterests = viewer?.interests?.length
-    ? profile.interests.filter((interest) => viewer.interests.includes(interest))
+    ? (profile.interests || []).filter((interest) => viewer.interests.includes(interest))
     : [];
 
   return (
@@ -52,7 +44,7 @@ export default function ProfileSheet({ profile, viewer, onClose, actions }) {
       >
         {/* Photo gallery */}
         <div className="flex snap-x gap-1 overflow-x-auto rounded-t-[24px]">
-          {profile.photos.map((src, i) => (
+          {(profile.photos || []).map((src, i) => (
             <img
               key={i}
               src={src}
@@ -61,6 +53,7 @@ export default function ProfileSheet({ profile, viewer, onClose, actions }) {
               className="h-80 w-[85%] shrink-0 snap-center object-cover first:rounded-ss-[24px] last:rounded-se-[24px]"
             />
           ))}
+          {!profile.photos?.length && <div className="grid h-80 w-full shrink-0 place-items-center bg-oxblood-100 font-display text-6xl text-oxblood-700 dark:bg-night-800 dark:text-night-text">{profile.name?.[0] || "T"}</div>}
         </div>
         <button
           onClick={onClose}
@@ -79,42 +72,37 @@ export default function ProfileSheet({ profile, viewer, onClose, actions }) {
             {profile.verified && <VerifiedBadge size={20} />}
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-500 dark:text-night-muted">
-            <MapPin size={14} strokeWidth={1.75} /> {profile.city} ·{" "}
-            {formatDistance(profile.distanceKm)}
+            <MapPin size={14} strokeWidth={1.75} /> {profile.city || "Location not provided"}{profile.distanceKm != null ? ` · ${formatDistance(profile.distanceKm)}` : ""}
           </p>
-          <div className="mt-3 space-y-1 text-sm text-ink-500 dark:text-night-muted">
-            <p className="flex items-center gap-2">
-              <Briefcase size={15} strokeWidth={1.75} /> {profile.job}
-            </p>
-            <p className="flex items-center gap-2">
-              <GraduationCap size={15} strokeWidth={1.75} /> {profile.education}
-            </p>
-          </div>
+          {(profile.job || profile.education) && <div className="mt-3 space-y-1 text-sm text-ink-500 dark:text-night-muted">
+            {profile.job && <p>{profile.job}</p>}
+            {profile.education && <p>{profile.education}</p>}
+          </div>}
           <div className="mt-4 flex flex-wrap gap-2">
-            {profile.interests.map((it) => (
+            {(profile.interests || []).map((it) => (
               <Chip key={it}>{it}</Chip>
             ))}
           </div>
           {viewer && <section aria-label="Shared sparks" className="mt-4 rounded-2xl border border-[#ead8c9] bg-[#fff5eb] p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8e3f36]">Shared sparks · preview</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8e3f36]">Shared interests</p>
             {sharedInterests.length > 0
               ? <><p className="mt-1.5 text-sm font-medium text-[#32151f]">You both picked</p><div className="mt-2 flex flex-wrap gap-2">{sharedInterests.map((interest) => <Chip key={interest} selected>{interest}</Chip>)}</div></>
-              : <p className="mt-1.5 text-sm leading-5 text-[#71666a]">No shared interest tags yet. Add interests to your demo profile to compare.</p>}
+              : <p className="mt-1.5 text-sm leading-5 text-[#71666a]">No shared interests yet.</p>}
             <p className="mt-2 text-[10px] leading-4 text-[#71666a]">Shared interests are conversation cues, not a compatibility score or promise.</p>
           </section>}
-          <div className="mt-4 text-sm">
+          {profile.lookingFor && <div className="mt-4 text-sm">
             <span className="text-ink-500 dark:text-night-muted">
               Looking for:{" "}
             </span>
             <span className="font-medium text-ink-900 dark:text-night-text">
               {profile.lookingFor}
             </span>
-          </div>
+          </div>}
         </div>
 
         {/* Prompt cards — the heart of Tandem */}
         <div className="mt-5 space-y-3 px-5">
-          {profile.prompts.map((p, i) => (
+          {(profile.prompts || []).map((p, i) => (
             <div
               key={i}
               className="rounded-[20px] border border-line-200 bg-white p-4 dark:border-night-700 dark:bg-night-800"
@@ -128,76 +116,20 @@ export default function ProfileSheet({ profile, viewer, onClose, actions }) {
                     {p.a}
                   </p>
                 </div>
-                {actions && <button
-                  onClick={() => {
-                    if (Object.hasOwn(reactions, i)) {
-                      removePromptReaction(profile.id, i);
-                      setCommenting(null);
-                      showToast("Prompt like removed from this local demo.");
-                    } else {
-                      setCommenting(commenting === i ? null : i);
-                      setComments((current) => ({ ...current, [i]: reactions[i] || "" }));
-                    }
-                  }}
-                  aria-label={
-                    Object.hasOwn(reactions, i)
-                      ? "Remove prompt like"
-                      : "Like this prompt"
-                  }
-                  aria-pressed={Object.hasOwn(reactions, i)}
-                  className="shrink-0 rounded-full p-2 hover:bg-saffron-100 dark:hover:bg-night-700"
-                >
-                  <Heart
-                    size={18}
-                    strokeWidth={1.75}
-                    className={
-                      Object.hasOwn(reactions, i)
-                        ? "fill-saffron-500 text-saffron-500"
-                        : "text-ink-500"
-                    }
-                  />
-                </button>}
               </div>
-              {commenting === i && (
-                <div className="mt-3">
-                  <label className="sr-only" htmlFor={`prompt-comment-${profile.id}-${i}`}>Optional comment on this prompt</label>
-                  <input
-                    id={`prompt-comment-${profile.id}-${i}`}
-                    placeholder="Add a comment (optional)…"
-                    className="h-10 w-full rounded-[14px] border border-line-200 px-3 text-sm dark:border-night-700 dark:bg-night-900"
-                    value={comments[i] || ""}
-                    maxLength={180}
-                    onChange={(e) => setComments((c) => ({ ...c, [i]: e.target.value }))}
-                  />
-                  <div className="mt-2 flex items-center justify-end gap-2">
-                    <Button variant="neutral" size="sm" onClick={() => setCommenting(null)}>Cancel</Button>
-                    <Button size="sm" onClick={() => {
-                      savePromptReaction(profile.id, i, (comments[i] || "").trim());
-                      setCommenting(null);
-                      showToast("Prompt-like preview saved on this device; no one was notified.");
-                    }}>Send preview</Button>
-                  </div>
-                </div>
-              )}
             </div>
           ))}
         </div>
 
-        {/* Languages + actions */}
+        {/* Actions */}
         <div className="px-5 pb-6 pt-5">
-          <p className="text-xs uppercase tracking-[0.12em] text-ink-500 dark:text-night-muted">
-            Languages
-          </p>
-          <p className="mt-1 text-sm text-ink-900 dark:text-night-text">
-            {profile.languages.join(", ")}
-          </p>
           <div className="mt-5 flex gap-3">{actions}</div>
-          <button
+          {viewer?.id !== profile.id && <button
             className="mt-4 flex items-center gap-1.5 text-xs text-ink-500 dark:text-night-muted"
             onClick={() => setShowReport(true)}
           >
-            <ShieldOff size={14} strokeWidth={1.75} /> Report sample profile
-          </button>
+            <ShieldOff size={14} strokeWidth={1.75} /> Report member
+          </button>}
         </div>
       </motion.div>
     </motion.div>
@@ -205,14 +137,34 @@ export default function ProfileSheet({ profile, viewer, onClose, actions }) {
       open={showReport}
       onClose={() => setShowReport(false)}
       title={`Report ${profile.name.split(" ")[0]}?`}
-      footer={
-        <>
-          <Button variant="neutral" onClick={() => setShowReport(false)}>Cancel</Button>
-      <Button variant="neutral" onClick={() => { setShowReport(false); showToast("No report was sent. This demo has no moderation service.", "error"); }}>Close demo notice</Button>
-        </>
-      }
+      footer={<>
+        <Button variant="neutral" onClick={() => setShowReport(false)}>Cancel</Button>
+        <Button disabled={reportSubmitting || reportDetails.length > 4000} onClick={async () => {
+          setReportSubmitting(true);
+          try {
+            await reportMember(profile.id, reportReason, reportDetails.trim() || null);
+            setShowReport(false);
+            setReportDetails("");
+            showToast("Report submitted");
+          } catch (error) {
+            showToast(error.message || "Report could not be submitted", "error");
+          } finally {
+            setReportSubmitting(false);
+          }
+        }}>{reportSubmitting ? "Submitting…" : "Submit report"}</Button>
+      </>}
     >
-      <p>This prototype cannot send or review reports. No moderation team will be notified.</p>
+      <label className="block text-sm font-medium" htmlFor="report-reason">Reason</label>
+      <select id="report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line-200 bg-white px-3 text-ink-900">
+        <option value="harassment">Harassment or bullying</option>
+        <option value="inappropriate_content">Inappropriate content</option>
+        <option value="fake_profile">Fake profile</option>
+        <option value="spam">Spam or scam</option>
+        <option value="other">Other</option>
+      </select>
+      <label className="mt-4 block text-sm font-medium" htmlFor="report-details">Additional details (optional)</label>
+      <textarea id="report-details" value={reportDetails} maxLength={4000} onChange={(event) => setReportDetails(event.target.value)} className="mt-1 min-h-24 w-full rounded-xl border border-line-200 bg-white p-3 text-ink-900" />
+      <p className="mt-2 text-xs">Your report is submitted to Tandem for handling based on service operations. If you are in immediate danger, contact local emergency services.</p>
     </Modal>
     </>
   );

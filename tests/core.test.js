@@ -44,8 +44,7 @@ test("discovery filter labels reflect only active choices", () => {
     maxDistance: 20,
     city: "Addis Ababa",
     interestedIn: "Women",
-    verifiedOnly: true,
-  }), ["Age 25–45", "Within 20 km", "Addis Ababa", "Women", "Sample badge shown"]);
+  }), ["Age 25–45", "Within 20 km", "Addis Ababa", "Women"]);
 });
 
 test("age calculation changes at the calendar birthday", () => {

@@ -1,14 +1,14 @@
 # Tandem
 
-**Meet someone worth meeting.** A conversation-first dating product concept built with React 19, Vite, Tailwind CSS 4, and Framer Motion.
+**Meet someone worth meeting.** A conversation-first dating application built with React 19, Vite, Tailwind CSS 4, and Framer Motion.
 
 ## Current state
 
-Tandem has a connected Supabase foundation, but it is **not ready for public launch**. Supabase Auth, profile setup, private photo upload, discovery, likes, reciprocal matches, chat, blocks, reports, account export, account deletion, role-gated photo/report review with private action auditing, member visibility controls, server-persisted quiet hours, and private in-app notifications have implementations. Twenty-three database migrations and two authenticated Edge Functions are deployed. The new location-sharing migration and updated export function still need deployment and live acceptance. Age-declaration and community-guideline-preview acceptance are recorded against a preview document version; these are not final legal agreements.
+Tandem connects to Supabase for authentication, profiles, photo uploads, discovery, likes, reciprocal matches, chat, blocks, reports, account settings, and in-app notifications. It has no offline demo accounts, sample profiles, canned replies, simulated reports, or simulated purchases. If Supabase is not configured, account and member features are unavailable instead of falling back to fabricated data.
 
-The app displays a connected-preview notice when Supabase is configured. It calls out the remaining safety and operations limits. When no Supabase environment is configured, the app runs its local demo mode with fictional profiles and simulated actions.
+The nearby-discovery and matched-chat location migrations are authored in `supabase/migrations/`, but their deployment and two-member live acceptance have not been verified. Nearby discovery is opt-in, stores coordinates privately for up to 24 hours, and returns approximate distances only. Paid plans, identity verification, and a public support operation are not available.
 
-The following are still not established: identity or robust age verification, trusted moderator assignment and staffed report review/appeals, content scanning, a public support operation, payment processing, outbound notifications, production hosting, tested backup restoration, and legal approval. Do not onboard public members or charge users until the relevant release gates in [TODO.md](TODO.md) and [PHASE-3-OPERATIONS.md](PHASE-3-OPERATIONS.md) are complete.
+Tandem is **not ready for public launch**. Trusted moderator assignment and staffed report review/appeals, content scanning, production hosting, tested backup restoration, and legal approval are still outstanding. Do not onboard public members or charge users until the relevant release gates in [TODO.md](TODO.md) and [PHASE-3-OPERATIONS.md](PHASE-3-OPERATIONS.md) are complete.
 
 ## Product idea
 
@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-For local demo mode, leave Supabase variables unset. To use the connected Supabase preview, copy `.env.example` to `.env.local` and use the project's URL and publishable key. The browser publishable key is intended to be public; never put a database password or `service_role` key in a `VITE_` variable.
+Copy `.env.example` to `.env.local` and configure the project's Supabase URL and publishable key to enable account features. Without these values, the application fails closed and displays an account-service status message. The browser publishable key is intended to be public; never put a database password or `service_role` key in a `VITE_` variable.
 
 ```bash
 npm run build
@@ -33,14 +33,14 @@ npm test
 
 | Area | Current behavior |
 | --- | --- |
-| Auth | Local demo account or Supabase email/password account, email confirmation, session restore, and password recovery |
-| Onboarding and profile | Profile fields, adult self-declaration, user-selected photo upload to private storage, and profile completion checks |
-| Discovery | Fictional local profiles in demo mode; approved, discoverable profiles from Supabase in connected mode |
-| Likes and matches | Local demo state or persisted Supabase likes and reciprocal matches |
-| Chat | Simulated local replies in demo mode; persisted messages, Realtime updates, read receipts, block, report, and history-preserving unmatch in connected mode. Connected members can explicitly share a one-time current location in an active match; it expires after 15 minutes and is revocable. No background tracking is used. |
-| Settings | Local demo settings or connected privacy/preferences, visibility, quiet hours, export, and account-deletion controls |
-| Tandem Plus | Pricing preview only; no charges or active paid entitlements |
-| Safety and policies | Guidance and policy previews; no staffed safety operation or legal review |
+| Auth | Supabase email/password account, email confirmation, session restore, and password recovery; unavailable without Supabase |
+| Onboarding and profile | Member-provided profile details, adult self-declaration, private photo uploads, and profile-completion checks |
+| Discovery | Approved, discoverable Supabase profiles; nearby results require the location migration and explicit opt-in |
+| Likes and matches | Persisted Supabase likes and reciprocal matches |
+| Chat | Persisted messages, Realtime updates, read receipts, block, report, and history-preserving unmatch. Matched-chat location shares require explicit confirmation and expire after 15 minutes when the migration is deployed. |
+| Settings | Connected privacy/preferences, visibility, quiet hours, export, and account-deletion controls |
+| Tandem Plus | Paid plans and checkout unavailable; no charges or active paid entitlements |
+| Safety and policies | Safety guidance and service information; staffed safety operations and legal review remain outstanding |
 
 ## Repository map
 
@@ -48,7 +48,7 @@ npm test
 src/
 ├── components/   Shared UI, navigation, discovery cards, landing sections
 ├── context/      Auth, profiles, theme, and language state
-├── data/         Fictional profiles, prompts, plans, FAQs, and cities
+├── data/         Prompt templates, FAQs, and onboarding options
 ├── hooks/        Browser state helpers
 ├── i18n/         English and Arabic dictionaries
 ├── lib/          Supabase client and shared helpers

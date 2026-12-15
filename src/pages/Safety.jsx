@@ -5,10 +5,10 @@ import DemoNotice from "../components/ui/DemoNotice";
 
 // Public Safety Center: meeting tips, verification, community guidelines.
 const tips = [
-  { icon: MessageSquareLock, title: "Protect your personal details", body: "This demo's chats are simulated. In real life, avoid sharing your home address, financial details, or verification codes with someone you just met." },
+  { icon: MessageSquareLock, title: "Protect your personal details", body: "Keep your home address, financial details, and verification codes private. Take time to build trust before sharing personal information." },
   { icon: MapPin, title: "Plan a safer first meeting", body: "Choose a busy public place, arrange your own transport, and tell someone you trust where you are going." },
-  { icon: ShieldCheck, title: "Verification is not available here", body: "Badges in sample profiles are fictional. This prototype does not check identity or confirm anyone's safety." },
-  { icon: Handshake, title: "Your boundaries matter", body: "You can end a conversation or leave a date at any time. In this demo, report and block actions do not contact a safety team." },
+  { icon: ShieldCheck, title: "Know what verification means", body: "Identity verification is not currently available. Profile information is provided by members and is not proof of identity." },
+  { icon: Handshake, title: "Your boundaries matter", body: "You can end a conversation or leave a date at any time. Use report and block controls when you need to stop contact." },
 ];
 
 const guidelines = [
@@ -36,7 +36,7 @@ export default function Safety() {
           Safety Center
         </h1>
         <p className="mt-2 max-w-md text-ink-500 dark:text-night-muted">
-            These general safety tips can help you plan with care. This front-end demo has no live members, identity checks, reporting team, or real-time protections.
+            These safety tips can help you plan with care. Tandem does not provide emergency response or identity verification.
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -59,12 +59,12 @@ export default function Safety() {
             ))}
           </ul>
           <p className="mt-4 text-sm text-white/70">
-            Report and block are not connected to live services. Blocking hides a sample profile in this browser; reports are not sent.
+            Reports are sent to Tandem's service; review and response depend on service operations. If you are in immediate danger, contact local emergency services.
           </p>
         </div>
         <nav aria-label="Policies and support" className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-oxblood-700 underline-offset-4 dark:text-saffron-500">
           <Link className="hover:underline" to="/policies/privacy">Privacy overview</Link>
-          <Link className="hover:underline" to="/policies/terms">Terms preview</Link>
+          <Link className="hover:underline" to="/policies/terms">Terms</Link>
           <Link className="hover:underline" to="/policies/contact">Contact</Link>
           <Link className="hover:underline" to="/policies/guidelines">Community guidelines</Link>
         </nav>

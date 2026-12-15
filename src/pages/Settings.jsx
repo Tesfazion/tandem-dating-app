@@ -18,7 +18,6 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/Toast";
 import { useProfiles } from "../context/ProfilesContext";
-import profiles from "../data/profiles.json";
 import { supabase, supabaseConfigured } from "../lib/supabase";
 
 // Settings: account, discovery, notifications, privacy, language, theme, danger zone.
@@ -28,7 +27,7 @@ export default function Settings() {
   const { logout, user, updateUser } = useAuth();
   const { theme, toggle } = useTheme();
   const { lang, setLang, t } = useLanguage();
-  const { blockedIds, setBlockedIds } = useProfiles();
+  const { blockedIds, setBlockedIds, profiles: memberProfiles } = useProfiles();
   const notif = user?.notificationPreferences || {
     matches: true,
     messages: true,
@@ -73,7 +72,7 @@ export default function Settings() {
 
   const deleteAccount = async () => {
     if (!supabase || user?.authMode !== "supabase") {
-      showToast("Account deletion is unavailable for local demo profiles", "error");
+      showToast("Account deletion requires a connected account", "error");
       return;
     }
     const { error } = await supabase.functions.invoke("delete-account", { body: {} });
@@ -82,11 +81,15 @@ export default function Settings() {
       return;
     }
     setConfirmDelete(false);
-    await logout().catch(() => {});
+    try {
+      await logout();
+    } catch (error) {
+      showToast(error.message || "Account deleted, but sign-out could not be completed", "error");
+    }
     nav("/");
   };
 
-  const byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
+  const byId = Object.fromEntries(memberProfiles.map((p) => [p.id, p]));
   const unblock = async (id) => {
     try {
       await setBlockedIds((b) => b.filter((x) => x !== id));
@@ -118,19 +121,19 @@ export default function Settings() {
               checked={privacy.hideProfile}
               onChange={(v) => setPrivacy((p) => ({ ...p, hideProfile: v }))}
               label={t("settings.hideProfile")}
-              description={user?.authMode === "supabase" ? "Pause or resume discovery for your live profile. Resuming requires a complete profile and an approved photo." : "Preference saved in this local demo; it does not change a live profile."}
+              description="Pause or resume discovery for your profile. Resuming requires a complete profile and an approved photo."
             />
             <Toggle
               checked={privacy.hideAge}
               onChange={(v) => setPrivacy((p) => ({ ...p, hideAge: v }))}
               label={t("settings.hideAge")}
-              description={user?.authMode === "supabase" ? "Age is hidden from member discovery. This preference is saved to your account." : "Hides your age in the local profile preview."}
+              description="Hide your age from member discovery. This preference is saved to your account."
             />
           </div>
         </Section>
 
         <Section title={t("settings.notifications")}>
-          <p className="mb-3 text-xs leading-5 text-ink-500 dark:text-night-muted">{user?.authMode === "supabase" ? "Match and message toggles control your in-app feed. Email, push, and tips delivery are not configured. Quiet hours are saved for future delivery channels; in-app updates appear immediately." : "Preferences are saved in this browser. The local demo does not send notifications."}</p>
+          <p className="mb-3 text-xs leading-5 text-ink-500 dark:text-night-muted">Match and message preferences control in-app notifications. Email, push, and tips delivery are not available.</p>
           <div className="space-y-2">
             <Toggle
               checked={notif.matches}
@@ -253,7 +256,7 @@ export default function Settings() {
             </>
           }
         >
-          <p>{user?.authMode === "supabase" ? "This permanently deletes your Tandem account, profile, matches, messages, reports you submitted, and stored photos. This cannot be undone." : "Account deletion is not connected for local demo profiles. Nothing will be deleted."}</p>
+          <p>This permanently deletes your Tandem account, profile, matches, messages, reports you submitted, and stored photos. This cannot be undone.</p>
         </Modal>
       </div>
     </AppShell>

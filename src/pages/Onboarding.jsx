@@ -10,21 +10,8 @@ import constants from "../data/constants.json";
 import cities from "../data/cities.json";
 import promptsData from "../data/prompts.json";
 import DemoNotice from "../components/ui/DemoNotice";
-import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useToast } from "../components/ui/Toast";
 import { calculateAge } from "../utils/date";
-
-// Sample Unsplash portraits offered during onboarding.
-const SAMPLES = [
-  "photo-1494790108377-be9c29b29330",
-  "photo-1500648767791-00dcc994a43e",
-  "photo-1517841905240-472988babdf9",
-  "photo-1506794778202-cad84cf45f1d",
-  "photo-1529626455594-4ff0802cfb7e",
-  "photo-1544005313-94ddf0286df2",
-].map(
-  (id) => `https://images.unsplash.com/${id}?w=600&q=80&auto=format&fit=crop`,
-);
 
 const STEPS = [
   "name",
@@ -40,45 +27,37 @@ const STEPS = [
 // Multi-step onboarding with progress bar and saved progress.
 export default function Onboarding() {
   const { user } = useAuth();
-  const scope = user?.authMode === "supabase" && user?.id ? user.id : "demo";
-  return <OnboardingFlow key={scope} />;
+  if (user?.authMode !== "supabase") {
+    return <main className="grid min-h-screen place-items-center bg-cream-50 px-6 text-center dark:bg-night-950"><div><h1 className="font-display text-3xl text-oxblood-700 dark:text-night-text">Account service unavailable</h1><p className="mt-3 max-w-md text-sm leading-6 text-ink-500 dark:text-night-muted">Connect your Tandem account before creating a profile.</p></div></main>;
+  }
+  return <OnboardingFlow />;
 }
 
 function OnboardingFlow() {
   const nav = useNavigate();
   const { showToast } = useToast();
   const { user, updateUser } = useAuth();
-  const liveMode = user?.authMode === "supabase";
-  const draftKey = "tandem_ob_demo";
-  // Live profile details and photos stay in memory during onboarding. The
-  // fictional demo can persist its harmless sample progress in local storage.
-  const [demoStep, setDemoStep] = useLocalStorage(`${draftKey}_step`, 0);
-  const [demoData, setDemoData] = useLocalStorage(`${draftKey}_data`, {});
-  const [liveStep, setLiveStep] = useState(0);
-  const [liveData, setLiveData] = useState({});
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState({});
   const [saving, setSaving] = useState(false);
-  const savedStep = liveMode ? liveStep : demoStep;
-  const setStep = liveMode ? setLiveStep : setDemoStep;
-  const savedData = liveMode ? liveData : demoData;
-  const setData = liveMode ? setLiveData : setDemoData;
-  const data = savedData && typeof savedData === "object" && !Array.isArray(savedData) ? savedData : {};
-  const step = Math.min(Math.max(Number(savedStep) || 0, 0), STEPS.length - 1);
+  const safeData = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  const currentStep = Math.min(Math.max(Number(step) || 0, 0), STEPS.length - 1);
   const set = (patch) => setData((d) => ({ ...d, ...patch }));
   const next = () => {
-    setStep(Math.min(step + 1, STEPS.length - 1));
+    setStep(Math.min(currentStep + 1, STEPS.length - 1));
   };
   const back = () => {
-    setStep(Math.max(0, step - 1));
+    setStep(Math.max(0, currentStep - 1));
   };
   const finish = async () => {
     if (saving) return;
-    if (liveMode && !(data.photos || []).some((photo) => typeof photo === "string" && photo.startsWith("data:image/"))) {
+    if (!(safeData.photos || []).some((photo) => typeof photo === "string" && photo.startsWith("data:image/"))) {
       showToast("Upload a real profile photo to finish creating your live profile.", "error");
       return;
     }
     setSaving(true);
     try {
-      await updateUser({ ...data, onboarded: true });
+      await updateUser({ ...safeData, onboarded: true });
       setStep(0);
       setData({});
       nav("/app/discover");
@@ -91,15 +70,15 @@ function OnboardingFlow() {
 
   const age = calculateAge(data.birthday);
   const canNext =
-    (STEPS[step] === "name" && data.name?.trim() && age >= 21) ||
-    (STEPS[step] === "gender" && data.gender && data.interestedIn) ||
-    (STEPS[step] === "city" && data.city) ||
-    (STEPS[step] === "photos" && data.photos?.length) ||
-    (STEPS[step] === "prompts" &&
-      data.prompts?.filter((p) => p.a?.trim()).length >= 3) ||
-    (STEPS[step] === "interests" && data.interests?.length >= 5) ||
-    (STEPS[step] === "lookingFor" && data.lookingFor) ||
-    STEPS[step] === "done";
+    (STEPS[currentStep] === "name" && safeData.name?.trim() && age >= 21) ||
+    (STEPS[currentStep] === "gender" && safeData.gender && safeData.interestedIn) ||
+    (STEPS[currentStep] === "city" && safeData.city) ||
+    (STEPS[currentStep] === "photos" && safeData.photos?.length) ||
+    (STEPS[currentStep] === "prompts" &&
+      safeData.prompts?.filter((p) => p.a?.trim()).length >= 3) ||
+    (STEPS[currentStep] === "interests" && safeData.interests?.length >= 5) ||
+    (STEPS[currentStep] === "lookingFor" && safeData.lookingFor) ||
+    STEPS[currentStep] === "done";
 
   return (
     <div className="min-h-screen bg-cream-50 dark:bg-night-950">
@@ -109,22 +88,22 @@ function OnboardingFlow() {
         <div className="mb-6">
           <ProgressBar value={step + 1} max={STEPS.length} />
           <p className="mt-2 text-center text-xs uppercase tracking-[0.12em] text-ink-500 dark:text-night-muted">
-            Step {step + 1} of {STEPS.length}
+            Step {currentStep + 1} of {STEPS.length}
           </p>
         </div>
 
-        <Step step={STEPS[step]} data={data} set={set} age={age} liveMode={liveMode} />
-        {!canNext && <p role="status" className="mt-4 rounded-xl bg-white px-4 py-3 text-xs leading-5 text-ink-500 dark:bg-night-900 dark:text-night-muted">{stepRequirement(STEPS[step])}</p>}
+        <Step step={STEPS[currentStep]} data={safeData} set={set} age={age} />
+        {!canNext && <p role="status" className="mt-4 rounded-xl bg-white px-4 py-3 text-xs leading-5 text-ink-500 dark:bg-night-900 dark:text-night-muted">{stepRequirement(STEPS[currentStep])}</p>}
 
         <div className="mt-8 flex gap-3">
-          {step > 0 && (
+          {currentStep > 0 && (
             <Button variant="neutral" className="flex-1" onClick={back}>
               <ChevronLeft className="rtl:rotate-180" size={16} strokeWidth={1.75} /> Back
             </Button>
           )}
-          {STEPS[step] === "done" ? (
+          {STEPS[currentStep] === "done" ? (
             <Button size="lg" className="flex-1" disabled={saving} onClick={finish}>
-              {saving ? "Saving profile…" : liveMode ? "Continue to discovery" : "Explore demo profiles"}
+              {saving ? "Saving profile…" : "Continue to discovery"}
             </Button>
           ) : (
             <Button
@@ -151,9 +130,9 @@ function stepRequirement(step) {
   const requirements = {
     name: "Add a first name and birthday showing you are at least 21 to continue.",
     gender: "Choose your gender and who you would like to see. Pronouns are optional.",
-    city: "Choose a sample city to see profiles from that area.",
-    photos: "Add one photo or choose a fictional sample photo to continue.",
-    prompts: "Answer all three prompts to continue. Specific answers make the demo easier to explore.",
+    city: "Choose the city you currently live in.",
+    photos: "Add at least one of your own photos to continue.",
+    prompts: "Answer all three prompts to continue.",
     interests: "Choose at least five interests to continue.",
     lookingFor: "Choose what you are looking for to continue.",
   };
@@ -161,7 +140,7 @@ function stepRequirement(step) {
 }
 
 // Individual onboarding steps.
-function Step({ step, data, set, age, liveMode }) {
+function Step({ step, data, set, age }) {
   switch (step) {
     case "name":
       return (
@@ -237,7 +216,7 @@ function Step({ step, data, set, age, liveMode }) {
         </div>
       );
     case "photos":
-      return <PhotosStep data={data} set={set} liveMode={liveMode} />;
+      return <PhotosStep data={data} set={set} />;
     case "prompts":
       return <PromptsStep data={data} set={set} />;
     case "interests":
@@ -333,8 +312,8 @@ function Choice({ label, options, value, onChange }) {
   );
 }
 
-// Photo upload with local previews + sample photos fallback.
-function PhotosStep({ data, set, liveMode }) {
+// Photo upload with local previews before private-storage upload.
+function PhotosStep({ data, set }) {
   const photos = data.photos || [];
   const [photoError, setPhotoError] = useState("");
   const addFiles = async (files) => {
@@ -357,7 +336,7 @@ function PhotosStep({ data, set, liveMode }) {
         Add your photos.
       </h1>
       <p className="mt-1 text-sm text-ink-500">
-        Up to 6. First one is your main photo. {liveMode ? "Photos stay in memory until you finish, then upload to private storage for review. Refreshing this page clears this draft." : "Images are resized and saved in this browser for the demo."}
+        Up to 6. First one is your main photo. Photos stay in memory until you finish, then upload to private storage for review. Refreshing this page clears this draft.
       </p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {photos.map((src, i) => (
@@ -381,13 +360,6 @@ function PhotosStep({ data, set, liveMode }) {
         )}
       </div>
       {photoError && <p role="alert" className="mt-2 text-sm text-error">{photoError}</p>}
-      {!liveMode && <Button
-        variant="secondary"
-        className="mt-4 w-full"
-        onClick={() => set({ photos: [...SAMPLES] })}
-      >
-        Use fictional sample photos
-      </Button>}
     </div>
   );
 }

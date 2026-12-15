@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Lock } from "lucide-react";
 import AppShell from "../components/layout/AppShell";
 import ProfileSheet, {
   LikePassActions,
@@ -18,12 +17,11 @@ export default function Likes() {
   const nav = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
-  const { acceptLike, pass, blockedIds, isPlus, incomingLikes, liveMode, liveLoading, liveError, retryLiveLoad } = useProfiles();
+  const { acceptLike, pass, incomingLikes, liveMode, liveLoading, liveError, retryLiveLoad } = useProfiles();
   const [openProfile, setOpenProfile] = useState(null);
 
-  const likedMe = liveMode ? incomingLikes : incomingLikes.filter((p) => !blockedIds.includes(p.id));
-  const visible = liveMode || isPlus ? likedMe : likedMe.slice(0, 2);
-  const blurred = liveMode || isPlus ? [] : likedMe.slice(2);
+  const likedMe = incomingLikes;
+  const visible = likedMe;
 
   return (
     <AppShell>
@@ -38,7 +36,7 @@ export default function Likes() {
         {liveMode && (liveLoading || liveError) ? <LiveLoadState loading={liveLoading} error={liveError} onRetry={retryLiveLoad} label="Loading likes…" /> : likedMe.length === 0 ? (
           <EmptyState
             title="No likes yet."
-            body={liveMode ? "When another approved member likes your profile, they’ll appear here." : "Polish your prompts — a good answer gets more likes than a good photo."}
+            body="When another member likes your profile, they’ll appear here."
             action={
               <Button onClick={() => nav("/app/discover")}>
                 Go to Discover
@@ -64,43 +62,7 @@ export default function Likes() {
                   </div>
                 </button>
               ))}
-              {blurred.map((p, i) => (
-                <div
-                  key={p.id}
-                  className="relative overflow-hidden rounded-[20px]"
-                >
-                  <img
-                    src={p.photos[0]}
-                    alt=""
-                    loading="lazy"
-                    className="h-56 w-full object-cover blur-md"
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-oxblood-900/40 text-center">
-                    {i === 0 && (
-                      <>
-                        <Lock
-                          size={20}
-                          strokeWidth={1.75}
-                          className="text-white"
-                        />
-                        <p className="mt-2 px-3 text-xs text-white">
-                          See everyone who liked you with Plus
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
             </div>
-            {blurred.length > 0 && (
-              <Button
-                variant="secondary"
-                className="mt-4 w-full"
-                onClick={() => nav("/app/plus")}
-              >
-                See everyone with Plus
-              </Button>
-            )}
           </>
         )}
       </div>

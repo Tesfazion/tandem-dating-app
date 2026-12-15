@@ -1,0 +1,217 @@
+{
+  "planHash": "c01065ff64eb671477bfb6ae59242ee0531b876d7653a526d3e0bf0fb910424a",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-15T12:35:51.3893629Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E dating-platform@0.0.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v8.4.2 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 2762 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                               1.43 kB \u2502 gzip:  0.66 kB\r\ndist/assets/index-BeI9D2a5.css               55.86 kB \u2502 gzip: 10.64 kB\r\ndist/assets/check-DRFza_-n.js                 0.15 kB \u2502 gzip:  0.15 kB\r\ndist/assets/chevron-left-D8jFNit3.js          0.15 kB \u2502 gzip:  0.16 kB\r\ndist/assets/x-S1hN0xbA.js                     0.18 kB \u2502 gzip:  0.16 kB\r\ndist/assets/passwordPolicy-BIpo59lF.js        0.26 kB \u2502 gzip:  0.19 kB\r\ndist/assets/map-pin-D1OAxBx_.js               0.28 kB \u2502 gzip:  0.24 kB\r\ndist/assets/cities-I49Q6nfo.js                0.39 kB \u2502 gzip:  0.21 kB\r\ndist/assets/sliders-horizontal-BTalDUC9.js    0.45 kB \u2502 gzip:  0.25 kB\r\ndist/assets/Avatar-CsgSyAt2.js                0.47 kB \u2502 gzip:  0.32 kB\r\ndist/assets/message-circle-CFr94_RV.js        0.50 kB \u2502 gzip:  0.32 kB\r\ndist/assets/Plus-C5ktubtA.js                  0.52 kB \u2502 gzip:  0.34 kB\r\ndist/assets/sparkles-Bu673Gvb.js              0.54 kB \u2502 gzip:  0.31 kB\r\ndist/assets/Chip-DkWqtmwH.js                  0.55 kB \u2502 gzip:  0.36 kB\r\ndist/assets/rolldown-runtime-Dl_DZoUm.js      0.59 kB \u2502 gzip:  0.35 kB\r\ndist/assets/VerifiedBadge-CpaF1E1N.js         0.62 kB \u2502 gzip:  0.39 kB\r\ndist/assets/EmptyState-B5WARGZq.js            0.65 kB \u2502 gzip:  0.36 kB\r\ndist/assets/ProgressBar-BdRPmDC8.js           0.74 kB \u2502 gzip:  0.43 kB\r\ndist/assets/LiveLoadState-ByZGE5zy.js         0.78 kB \u2502 gzip:  0.47 kB\r\ndist/assets/Input-gSYmmFRy.js                 0.79 kB \u2502 gzip:  0.46 kB\r\ndist/assets/Logo-s2ea1ixl.js                  0.93 kB \u2502 gzip:  0.50 kB\r\ndist/assets/BottomSheet-_1mjeasZ.js           1.23 kB \u2502 gzip:  0.65 kB\r\ndist/assets/Modal-CnLUlzIc.js                 1.40 kB \u2502 gzip:  0.71 kB\r\ndist/assets/DemoNotice-DxgSMTN2.js            1.42 kB \u2502 gzip:  0.79 kB\r\ndist/assets/ResetPassword-BpT47tOQ.js         1.97 kB \u2502 gzip:  1.00 kB\r\ndist/assets/Likes-gXCwfgah.js                 2.53 kB \u2502 gzip:  1.23 kB\r\ndist/assets/constants-DMzSkNVo.js             2.90 kB \u2502 gzip:  1.14 kB\r\ndist/assets/Notifications-CaK-tTvt.js         2.98 kB \u2502 gzip:  1.34 kB\r\ndist/assets/Matches-Cdw7wMxt.js               3.17 kB \u2502 gzip:  1.33 kB\r\ndist/assets/AppShell-BlW-RM8w.js              4.09 kB \u2502 gzip:  1.64 kB\r\ndist/assets/Profile-DNZG6XPY.js               4.21 kB \u2502 gzip:  1.71 kB\r\ndist/assets/Safety-BmtUabSJ.js                4.50 kB \u2502 gzip:  1.91 kB\r\ndist/assets/EditProfile-DKAezqZy.js           4.52 kB \u2502 gzip:  1.85 kB\r\ndist/assets/Policies-DzTx3qKx.js              4.96 kB \u2502 gzip:  2.06 kB\r\ndist/assets/Auth-DpXbmVks.js                  6.22 kB \u2502 gzip:  2.51 kB\r\ndist/assets/ProfileSheet-DkqkhetU.js          7.14 kB \u2502 gzip:  2.73 kB\r\ndist/assets/Moderation-bxyX_w3n.js            7.21 kB \u2502 gzip:  2.62 kB\r\ndist/assets/Chat-DZAA1R3l.js                 10.53 kB \u2502 gzip:  3.77 kB\r\ndist/assets/Settings-DXQpn2Kx.js             11.19 kB \u2502 gzip:  3.75 kB\r\ndist/assets/Onboarding-BMe16a_o.js           11.61 kB \u2502 gzip:  4.12 kB\r\ndist/assets/Discover-GS1qqP5P.js             13.67 kB \u2502 gzip:  4.77 kB\r\ndist/assets/Landing-DPqWPQg-.js              24.40 kB \u2502 gzip:  6.92 kB\r\ndist/assets/index-C7qPposy.js               100.76 kB \u2502 gzip: 34.25 kB\r\ndist/assets/motion-vendor-Bv3mA_hY.js       149.23 kB \u2502 gzip: 51.96 kB\r\ndist/assets/react-vendor-DQoMacgq.js        218.21 kB \u2502 gzip: 68.13 kB\r\ndist/assets/supabase-vendor-CvFWsudI.js     218.88 kB \u2502 gzip: 56.77 kB\r\n\r\n\u001B[32m\u2713 built in 23.02s\u001B[39m\r\n",
+        "durationMs": 46865
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E dating-platform@0.0.0 test\r\n\u003E node --test\r\n\r\n\u2714 password policy requires length, mixed case, number, and symbol (5.7742ms)\r\n\u2714 valid sign-up details pass authentication validation (4.1035ms)\r\n\u2714 sign-in requires a password without requiring sign-up consent (0.9396ms)\r\n\u2714 default discovery filters have no active labels (0.5787ms)\r\n\u2714 discovery filter labels reflect only active choices (3.7306ms)\r\n\u2714 age calculation changes at the calendar birthday (3.1437ms)\r\n\u2714 invalid birth dates do not pass the age gate (0.5633ms)\r\n\u2714 location sharing accepts only finite geographic coordinates (0.4763ms)\r\n\u2714 location sharing maps browser permission denial to a safe error code (2.1051ms)\r\n\u2139 tests 9\r\n\u2139 suites 0\r\n\u2139 pass 9\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 733.7582\r\n",
+        "durationMs": 4864,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E dating-platform@0.0.0 lint\r\n\u003E oxlint\r\n\r\nsrc/context/ThemeContext.jsx:13:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/context/LanguageContext.jsx:18:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/context/LanguageContext.jsx:19:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/components/ui/Toast.jsx:41:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/pages/Moderation.jsx:43:21: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\nsrc/pages/EditProfile.jsx:34:5: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\nsrc/context/AuthContext.jsx:244:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/context/ProfilesContext.jsx:453:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/context/ProfilesContext.jsx:37:7: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\n",
+        "durationMs": 3853
+      },
+      {
+        "name": "home-route-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022en\u0022\u003E\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/favicon.svg\u0022 /\u003E\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0, viewport-fit=cover\u0022 /\u003E\n    \u003Cmeta name=\u0022description\u0022 content=\u0022Tandem is a conversation-first dating platform focused on intentional connections, mutual interest, and safer conversations.\u0022 /\u003E\n    \u003Cmeta name=\u0022robots\u0022 content=\u0022noindex, nofollow\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\n    \u003Clink href=\u0022https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600\u0026family=Plus\u002BJakarta\u002BSans:wght@400;500;600;700\u0026family=IBM\u002BPlex\u002BSans\u002BArabic:wght@400;500;600;700\u0026display=swap\u0022 rel=\u0022stylesheet\u0022 /\u003E\n    \u003Ctitle\u003ETandem \u2014 Meet someone worth meeting.\u003C/title\u003E\n  \u003C/head\u003E\n  \u003Cbody\u003E\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.jsx\u0022\u003E\u003C/script\u003E\n  \u003C/body\u003E\n\u003C/html\u003E\n\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E dating-platform@0.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 5197 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.4.2\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m5391\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5197\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 13816
+      },
+      {
+        "name": "auth-route-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022en\u0022\u003E\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/favicon.svg\u0022 /\u003E\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0, viewport-fit=cover\u0022 /\u003E\n    \u003Cmeta name=\u0022description\u0022 content=\u0022Tandem is a conversation-first dating platform focused on intentional connections, mutual interest, and safer conversations.\u0022 /\u003E\n    \u003Cmeta name=\u0022robots\u0022 content=\u0022noindex, nofollow\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\n    \u003Clink href=\u0022https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600\u0026family=Plus\u002BJakarta\u002BSans:wght@400;500;600;700\u0026family=IBM\u002BPlex\u002BSans\u002BArabic:wght@400;500;600;700\u0026display=swap\u0022 rel=\u0022stylesheet\u0022 /\u003E\n    \u003Ctitle\u003ETandem \u2014 Meet someone worth meeting.\u003C/title\u003E\n  \u003C/head\u003E\n  \u003Cbody\u003E\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.jsx\u0022\u003E\u003C/script\u003E\n  \u003C/body\u003E\n\u003C/html\u003E\n\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E dating-platform@0.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 5197 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.4.2\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m4420\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5197\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 11018
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Protected File\\Real Project\\Dating platform",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.14.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.11.0",
+        "cleanup": {
+          "RootProcessId": 35244,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Protected File\\Real Project\\Dating platform",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.14.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.11.0",
+        "cleanup": {
+          "RootProcessId": 9924,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "lint",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "C:\\Protected File\\Real Project\\Dating platform",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.14.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.11.0",
+        "cleanup": {
+          "RootProcessId": 27036,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "home-route-serves",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5197",
+          "--strictPort"
+        ],
+        "cwd": "C:\\Protected File\\Real Project\\Dating platform",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.14.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.11.0",
+        "cleanup": {
+          "RootProcessId": 21916,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      },
+      {
+        "source": "auth-route-serves",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5197",
+          "--strictPort"
+        ],
+        "cwd": "C:\\Protected File\\Real Project\\Dating platform",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.14.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.11.0",
+        "cleanup": {
+          "RootProcessId": 43332,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

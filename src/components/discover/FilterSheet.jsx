@@ -2,11 +2,10 @@ import { useState } from 'react'
 import BottomSheet from '../ui/BottomSheet'
 import Button from '../ui/Button'
 import Chip from '../ui/Chip'
-import constants from '../../data/constants.json'
 import cities from '../../data/cities.json'
 import { DEFAULT_FILTERS } from './filterUtils'
 
-export default function FilterSheet({ open, onClose, onApply, value }) {
+export default function FilterSheet({ open, onClose, onApply, value, nearbyMode }) {
   const [filters, setFilters] = useState(value || DEFAULT_FILTERS)
 
   const set = (patch) => setFilters((current) => ({ ...current, ...patch }))
@@ -30,7 +29,7 @@ export default function FilterSheet({ open, onClose, onApply, value }) {
         <div>
           <label htmlFor="filter-distance" className="mb-1 block font-semibold text-ink-900">Maximum distance</label>
           <input id="filter-distance" type="range" min={1} max={100} value={filters.maxDistance} onChange={(event) => set({ maxDistance: Number(event.target.value) })} className="w-full accent-saffron-500" />
-          <p className="text-xs text-ink-500">Within {filters.maxDistance} km of the sample city</p>
+          <p className="text-xs text-ink-500">Within {filters.maxDistance} km{nearbyMode ? " of your shared approximate location" : " when Nearby discovery is enabled"}</p>
         </div>
 
         <fieldset>
@@ -47,11 +46,6 @@ export default function FilterSheet({ open, onClose, onApply, value }) {
             {constants.interestedIn.map((option) => <Chip key={option} selected={filters.interestedIn === option} onClick={() => set({ interestedIn: option })}>{option}</Chip>)}
           </div>
         </fieldset>
-
-        <label className="flex items-center justify-between gap-4">
-          <span><span className="block font-medium text-ink-900">Profiles with a sample badge</span><span className="block text-xs text-ink-500">Badges are fictional in this demo.</span></span>
-          <input type="checkbox" checked={filters.verifiedOnly} onChange={(event) => set({ verifiedOnly: event.target.checked })} className="h-5 w-5 accent-saffron-500" />
-        </label>
 
         <div className="flex gap-3 pt-2">
           <Button variant="neutral" className="flex-1" onClick={() => { setFilters(DEFAULT_FILTERS); onApply(null) }}>Clear all</Button>

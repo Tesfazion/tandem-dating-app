@@ -7,31 +7,25 @@ import Button from "../components/ui/Button";
 import ProgressBar from "../components/ui/ProgressBar";
 import ProfileSheet from "../components/discover/ProfileSheet";
 import { useAuth } from "../context/AuthContext";
-import profiles from "../data/profiles.json";
 
 // My profile, shown exactly as others see it, with a completeness meter.
 export default function Profile() {
   const { user } = useAuth();
   const nav = useNavigate();
   const [preview, setPreview] = useState(false);
-  const liveMode = user?.authMode === "supabase";
 
-  const sample = profiles[0];
   const hideAge = user?.privacyPreferences?.hideAge || false;
   const me = {
-    ...(liveMode ? {} : sample),
     ...user,
-    name: user?.name || (liveMode ? "Your name" : "Demo member"),
-    age: hideAge ? null : (ageFromBirthday(user?.birthday) || (liveMode ? null : sample.age)),
-    city: user?.city || (liveMode ? "Add your city" : sample.city),
-    job: user?.job || "Add your work",
-    photos: user?.photos?.length ? user.photos : (liveMode ? [] : sample.photos),
-    prompts: user?.prompts ? user.prompts.filter((prompt) => prompt.a?.trim()) : (liveMode ? [] : sample.prompts),
-    interests: user?.interests ?? (liveMode ? [] : sample.interests),
+    name: user?.name || "Your name",
+    age: hideAge ? null : ageFromBirthday(user?.birthday),
+    city: user?.city || "",
+    photos: user?.photos || [],
+    prompts: (user?.prompts || []).filter((prompt) => prompt.a?.trim()),
+    interests: user?.interests || [],
     verified: false,
   };
-  const displayName = user?.name || "Demo member";
-  const hasSamplePhotos = !liveMode && !user?.photos?.length;
+  const displayName = user?.name || "Your name";
 
   const checklist = [
     { done: !!user?.photos?.length, label: "Photos added" },
@@ -62,22 +56,20 @@ export default function Profile() {
           </Button>
         </div>
 
-        <img
+        {me.photos[0] ? <img
           src={me.photos[0]}
           alt="Your profile photo"
           loading="lazy"
           className="mt-4 h-72 w-full rounded-[24px] object-cover"
-        />
-        {hasSamplePhotos && <p className="mt-2 text-xs text-ink-500 dark:text-night-muted">Sample profile photo shown until you add your own. This prototype uses fictional profiles.</p>}
+        /> : <div className="mt-4 grid h-72 place-items-center rounded-[24px] bg-oxblood-100 font-display text-5xl text-oxblood-700 dark:bg-night-800 dark:text-night-text">Add a profile photo</div>}
 
         <div className="mt-4 flex items-center gap-1.5">
           <h2 className="font-display text-2xl text-oxblood-700 dark:text-night-text">
             {displayName}{me.age ? `, ${me.age}` : ""}
           </h2>
         </div>
-        <p className="mt-1 text-xs text-ink-500 dark:text-night-muted">Demo profile · not identity verified</p>
         <p className="mt-1 text-sm text-ink-500 dark:text-night-muted">
-          {me.city} · {me.job}
+          {[me.city, me.job].filter(Boolean).join(" · ")}
         </p>
 
         {/* Completeness meter */}
@@ -146,6 +138,7 @@ export default function Profile() {
         {preview && (
           <ProfileSheet
             profile={me}
+            viewer={user}
             onClose={() => setPreview(false)}
             actions={null}
           />

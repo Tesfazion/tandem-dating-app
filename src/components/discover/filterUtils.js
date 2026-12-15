@@ -4,7 +4,6 @@ export const DEFAULT_FILTERS = {
   maxDistance: 50,
   city: 'Anywhere',
   interestedIn: 'Everyone',
-  verifiedOnly: false,
 }
 
 export function getActiveFilterLabels(filters) {
@@ -16,6 +15,5 @@ export function getActiveFilterLabels(filters) {
   if (filters.maxDistance !== DEFAULT_FILTERS.maxDistance) labels.push(`Within ${filters.maxDistance} km`)
   if (filters.city !== DEFAULT_FILTERS.city) labels.push(filters.city)
   if (filters.interestedIn !== DEFAULT_FILTERS.interestedIn) labels.push(filters.interestedIn)
-  if (filters.verifiedOnly) labels.push('Sample badge shown')
   return labels
 }

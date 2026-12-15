@@ -17,10 +17,27 @@ async function recordConsents(memberId, consentTypes) {
 }
 
 export function AuthProvider({ children }) {
-  const [account, setAccount] = useLocalStorage("tandem_demo_account", null);
-  const [user, setUser] = useLocalStorage("tandem_user", null);
+  const [user, setUser] = useState(null);
   const [pendingConsent, setPendingConsent] = useLocalStorage("tandem_pending_consents", null);
   const [sessionReady, setSessionReady] = useState(!supabaseConfigured);
+  useEffect(() => {
+    const legacyDemoKeys = [
+      "tandem_demo_account",
+      "tandem_user",
+      "tandem_passed",
+      "tandem_liked",
+      "tandem_prompt_reactions",
+      "tandem_super",
+      "tandem_super_used",
+      "tandem_matches",
+      "tandem_conversations",
+      "tandem_blocked",
+      "tandem_plus",
+      "tandem_ob_demo_step",
+      "tandem_ob_demo_data",
+    ];
+    legacyDemoKeys.forEach((key) => window.localStorage.removeItem(key));
+  }, []);
   useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
@@ -94,37 +111,27 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, [user?.id, user?.authMode, setUser]);
   const signUp = async (email, password, consentTypes = []) => {
-    if (supabase) {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name: email.split("@")[0] } } });
-      if (error) throw error;
-      setPendingConsent({ email: email.trim().toLowerCase(), types: consentTypes });
-      return { user: data.user, confirmationRequired: !data.session };
-    }
-    const nextAccount = { email, name: email.split("@")[0], onboarded: false };
-    setAccount(nextAccount);
-    setUser(nextAccount);
-    return { user: nextAccount, confirmationRequired: false };
+    if (!supabase) throw new Error("Account creation is unavailable because the connected service is not configured.");
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name: email.split("@")[0] } } });
+    if (error) throw error;
+    setPendingConsent({ email: email.trim().toLowerCase(), types: consentTypes });
+    return { user: data.user, confirmationRequired: !data.session };
   };
   const login = async (email, password) => {
-    if (supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      return { user: data.user, onboarded: Boolean(data.user.user_metadata?.onboarded) };
-    }
-    if (typeof account?.email !== "string" || account.email.toLowerCase() !== email.toLowerCase()) return null;
-    setUser(account);
-    return { user: account, onboarded: account.onboarded };
+    if (!supabase) throw new Error("Sign-in is unavailable because the connected service is not configured.");
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return { user: data.user, onboarded: Boolean(data.user.user_metadata?.onboarded) };
   };
   const logout = async () => {
     if (supabase) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      return;
     }
     setUser(null);
   };
   const requestPasswordReset = async (email) => {
-    if (!supabase) throw new Error("Password recovery is not available for local demo accounts.");
+    if (!supabase) throw new Error("Password recovery is unavailable because the connected service is not configured.");
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/reset`,
     });
@@ -132,8 +139,11 @@ export function AuthProvider({ children }) {
   };
   // Partial profile updates from Edit Profile / onboarding.
   const updateUser = async (patch) => {
+    if (!supabase || user?.authMode !== "supabase") {
+      throw new Error("Profile updates require a connected account.");
+    }
     const nextUser = { ...user, ...(patch || {}) };
-    if (supabase && user?.authMode === "supabase") {
+    {
       const { error: authError } = await supabase.auth.updateUser({ data: { name: nextUser.name, onboarded: nextUser.onboarded } });
       if (authError) throw authError;
       if (nextUser.privacyPreferences?.hideProfile !== undefined
@@ -221,14 +231,11 @@ export function AuthProvider({ children }) {
         if (error) throw error;
       }
       setUser({ ...nextUser, ...(nextUser.birthday ? { photoKeys: nextUser.photoKeys || [] } : {}) });
-    } else {
-      setUser(nextUser);
-      setAccount(nextUser);
     }
   };
   return (
     <AuthContext.Provider
-      value={{ user, account, signUp, login, logout, updateUser, requestPasswordReset, isAuth: !!user, sessionReady, supabaseConfigured }}
+      value={{ user, signUp, login, logout, updateUser, requestPasswordReset, isAuth: !!user, sessionReady, supabaseConfigured }}
     >
       {children}
     </AuthContext.Provider>

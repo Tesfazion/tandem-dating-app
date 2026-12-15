@@ -25,12 +25,12 @@ export default function SwipeCard({ profile, onDecide, isTop, cardIndex }) {
       }}
       className="absolute inset-0 cursor-grab touch-pan-y overflow-hidden rounded-[24px] bg-night-900 card-shadow active:cursor-grabbing"
     >
-      <img
+      {profile.photos?.[0] ? <img
         src={profile.photos[0]}
         alt={`${profile.name}'s photo`}
         draggable={false}
         className="h-full w-full object-cover"
-      />
+      /> : <div className="grid h-full w-full place-items-center bg-oxblood-100 font-display text-6xl text-oxblood-700 dark:bg-night-800 dark:text-night-text" aria-label="No profile photo">{profile.name?.[0] || "T"}</div>}
       {/* The only allowed gradient: plum overlay for readability */}
       <div className="photo-overlay pointer-events-none absolute inset-0" />
 
@@ -56,16 +56,16 @@ export default function SwipeCard({ profile, onDecide, isTop, cardIndex }) {
       >
         <div className="flex items-center gap-1.5">
           <h2 className="font-display text-2xl text-white">
-            {profile.name}, {profile.age}
+            {profile.name}{profile.age ? `, ${profile.age}` : ""}
           </h2>
           {profile.verified && <VerifiedBadge size={18} />}
         </div>
         <p className="mt-0.5 flex items-center gap-1 text-sm text-white/85">
-          <MapPin size={13} strokeWidth={1.75} /> {profile.city} ·{" "}
-          {formatDistance(profile.distanceKm)}
+          <MapPin size={13} strokeWidth={1.75} /> {profile.city || "Location not provided"}
+          {profile.distanceKm != null && <> · {formatDistance(profile.distanceKm)}</>}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {profile.interests.slice(0, 3).map((it) => (
+          {(profile.interests || []).slice(0, 3).map((it) => (
             <span
               key={it}
               className="rounded-full border border-white/40 px-2.5 py-0.5 text-xs text-white/95"

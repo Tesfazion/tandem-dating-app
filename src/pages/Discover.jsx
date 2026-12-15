@@ -1,14 +1,13 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Heart, X, Sparkles, SlidersHorizontal, RotateCcw } from "lucide-react";
+import { Heart, X, SlidersHorizontal, MapPin } from "lucide-react";
 import AppShell from "../components/layout/AppShell";
 import SwipeCard from "../components/discover/SwipeCard";
 import ProfileSheet from "../components/discover/ProfileSheet";
 import MatchOverlay from "../components/discover/MatchOverlay";
 import FilterSheet from "../components/discover/FilterSheet";
 import { getActiveFilterLabels } from "../components/discover/filterUtils";
-import BottomSheet from "../components/ui/BottomSheet";
 import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import LiveLoadState from "../components/ui/LiveLoadState";
@@ -24,14 +23,10 @@ export default function Discover() {
     available,
     like,
     pass,
-    superLike,
-    superLikesUsed,
-    isPlus,
-    undoLastPass,
-    clearNewMatch,
-    resetDemo,
-    passedIds,
     liveMode,
+    nearbyMode,
+    enableNearbyDiscovery,
+    disableNearbyDiscovery,
     liveLoading,
     liveError,
     retryLiveLoad,
@@ -41,9 +36,6 @@ export default function Discover() {
   const [filterSession, setFilterSession] = useState(0);
   const [openProfile, setOpenProfile] = useState(null);
   const [matched, setMatched] = useState(null);
-  const [showUndoUpsell, setShowUndoUpsell] = useState(false);
-
-  const superlikesLeft = isPlus ? "∞" : Math.max(0, 3 - superLikesUsed);
   const activeFilterLabels = getActiveFilterLabels(filters);
   const openFilterSheet = () => {
     setFilterSession((session) => session + 1);
@@ -56,16 +48,15 @@ export default function Discover() {
       return available.filter(
         (p) =>
           (p.age == null || (p.age >= filters.ageMin && p.age <= filters.ageMax)) &&
-          p.distanceKm <= filters.maxDistance &&
+          (!nearbyMode || (p.distanceKm != null && p.distanceKm <= filters.maxDistance)) &&
           (filters.city === "Anywhere" || p.city === filters.city) &&
           (filters.interestedIn === "Everyone" ||
-            (filters.interestedIn === "Men" && ["man", "men"].includes(p.gender.toLowerCase())) ||
-            (filters.interestedIn === "Women" && ["woman", "women"].includes(p.gender.toLowerCase()))) &&
-          (!filters.verifiedOnly || p.verified),
+            (filters.interestedIn === "Men" && ["man", "men"].includes((p.gender || "").toLowerCase())) ||
+            (filters.interestedIn === "Women" && ["woman", "women"].includes((p.gender || "").toLowerCase()))),
       );
     }
     return available;
-  }, [available, filters]);
+  }, [available, filters, nearbyMode]);
 
   const decide = useCallback(
     async (action) => {
@@ -77,20 +68,15 @@ export default function Discover() {
           if (isMatch) setMatched(current);
           else showToast(`You liked ${current.name.split(" ")[0]}`);
         } catch (error) { showToast(error.message || "Like could not be sent", "error"); }
-      } else if (action === "super") {
-        if (liveMode) { showToast("Super Likes are not available for live accounts yet", "error"); return; }
-        const result = superLike(current.id);
-        if (result.limited) {
-          showToast("No super likes left — upgrade to Plus", "error");
-          return;
-        }
-        if (result.matched) setMatched(current);
-        else showToast(`Super like sent to ${current.name.split(" ")[0]}. This sample profile has not liked you.`);
       } else {
-        pass(current.id);
+        try {
+          await pass(current.id);
+        } catch (error) {
+          showToast(error.message || "Pass could not be saved", "error");
+        }
       }
     },
-    [deck, like, pass, superLike, showToast, liveMode],
+    [deck, like, pass, showToast],
   );
 
   // Keyboard alternatives for swiping (accessibility).
@@ -104,25 +90,10 @@ export default function Discover() {
     return () => window.removeEventListener("keydown", onKey);
   }, [openProfile, matched, decide]);
 
-  const handleUndo = () => {
-    if (passedIds.length === 0) {
-      showToast("There is no recent pass to undo", "error");
-      return;
-    }
-    if (!isPlus) {
-      setShowUndoUpsell(true);
-      return;
-    }
-    undoLastPass();
-    showToast("Last pass undone");
-  };
-
   const me = useMemo(
     () => ({
       name: user?.name || "You",
-      photos: user?.photos || [
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&q=80&auto=format&fit=crop",
-      ],
+      photos: user?.photos || [],
     }),
     [user],
   );
@@ -139,13 +110,6 @@ export default function Discover() {
           </h1>
           <div className="flex items-center gap-2">
             <button
-              onClick={handleUndo}
-              aria-label="Undo last pass"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 disabled:opacity-40 dark:border-night-700 dark:bg-night-800"
-            >
-              <RotateCcw size={18} strokeWidth={1.75} />
-            </button>
-            <button
               onClick={openFilterSheet}
               aria-label={activeFilterLabels.length ? `Open filters, ${activeFilterLabels.length} active` : "Open filters"}
               className="relative flex h-11 w-11 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 dark:border-night-700 dark:bg-night-800"
@@ -154,6 +118,22 @@ export default function Discover() {
             </button>
           </div>
         </div>
+        {liveMode && <div className="mb-3 rounded-2xl border border-line-200 bg-white p-3 dark:border-night-700 dark:bg-night-800">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-900 dark:text-night-text"><MapPin size={15} /> Nearby discovery</p>
+              <p className="mt-0.5 text-xs leading-5 text-ink-500 dark:text-night-muted">{nearbyMode ? "Approximate distances are shown. Your location expires within 24 hours." : "Share your location for a day to see nearby members. Exact coordinates are never shown."}</p>
+            </div>
+            <Button size="sm" variant={nearbyMode ? "neutral" : "secondary"} onClick={async () => {
+              try {
+                if (nearbyMode) await disableNearbyDiscovery();
+                else await enableNearbyDiscovery();
+              } catch (error) {
+                showToast(error.message || "Nearby discovery could not be updated", "error");
+              }
+            }}>{nearbyMode ? "Stop" : "Enable"}</Button>
+          </div>
+        </div>}
         {activeFilterLabels.length > 0 && <div className="mb-2 flex items-center gap-2 overflow-x-auto text-[11px] text-ink-500" aria-live="polite">
           <span className="shrink-0 font-semibold">Filters:</span>
           <span className="truncate">{activeFilterLabels.join(" · ")}</span>
@@ -165,12 +145,9 @@ export default function Discover() {
           {liveMode && (liveLoading || liveError) ? <LiveLoadState loading={liveLoading} error={liveError} onRetry={retryLiveLoad} label="Loading approved profiles…" /> : visible.length === 0 ? (
             <EmptyState
               title={liveMode ? "No approved profiles yet." : "You're all caught up."}
-              body={liveMode ? "We’ll show people here after their profiles are approved and they match your preferences." : available.length === 0 ? "You have reached the end of this fictional sample deck." : "No sample profiles match these filters. Clear filters to see the full demo deck."}
+              body={liveMode ? "We’ll show eligible members here when their profiles match your preferences." : "Discovery is unavailable until you sign in to a connected account."}
               action={
-                <div className="flex flex-col gap-2">
-                  {!liveMode && available.length > 0 && <Button variant="secondary" onClick={() => setFilters(null)}>Clear filters</Button>}
-                  {!liveMode && <Button onClick={() => { resetDemo(); setFilters(null); showToast("Demo deck reset"); }}>Reset demo deck</Button>}
-                </div>
+                filters && <Button variant="secondary" onClick={() => setFilters(null)}>Clear filters</Button>
               }
             />
           ) : (
@@ -195,16 +172,6 @@ export default function Discover() {
               className="flex h-14 w-14 items-center justify-center rounded-full border border-line-200 bg-white text-ink-500 transition-transform active:scale-95 dark:border-night-700 dark:bg-night-800"
             >
               <X size={24} strokeWidth={1.75} />
-            </button>
-            <button
-              onClick={() => decide("super")}
-              aria-label="Super like"
-              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-saffron-500 text-saffron-700 transition-transform active:scale-95"
-            >
-              <Sparkles size={20} strokeWidth={1.75} />
-              <span className="absolute -top-1 -inset-e-1 flex h-5 w-5 items-center justify-center rounded-full bg-oxblood-700 text-[10px] font-semibold text-white">
-                {superlikesLeft}
-              </span>
             </button>
             <button
               onClick={() => decide("like")}
@@ -254,11 +221,9 @@ export default function Discover() {
             me={me}
             them={matched}
             onSayHello={() => {
-              clearNewMatch(matched.id);
               nav(`/app/chat/${matched.id}`);
             }}
             onKeepBrowsing={() => {
-              clearNewMatch(matched.id);
               setMatched(null);
             }}
           />
@@ -270,32 +235,13 @@ export default function Discover() {
         open={showFilters}
         onClose={() => setShowFilters(false)}
         value={filters}
+        nearbyMode={nearbyMode}
         onApply={(f) => {
           setFilters(f);
           setShowFilters(false);
         }}
       />
 
-      {/* Undo upsell (Plus feature) */}
-      <BottomSheet
-        open={showUndoUpsell}
-        onClose={() => setShowUndoUpsell(false)}
-        title="Undo is a Plus thing"
-      >
-        <p className="text-sm text-ink-500 dark:text-night-muted">
-          Passed someone you meant to like? Plus lets you undo your last pass —
-          and see who already liked you.
-        </p>
-        <Button
-          className="mt-4 w-full"
-          onClick={() => {
-            setShowUndoUpsell(false);
-            nav("/app/plus");
-          }}
-        >
-          Try Tandem Plus
-        </Button>
-      </BottomSheet>
     </AppShell>
   );
 }

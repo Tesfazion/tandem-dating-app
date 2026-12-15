@@ -36,16 +36,16 @@ function AnimatedRoutes() {
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/reset" element={<ResetPassword />} />
-            <Route path="/onboarding" element={<DemoGate onboarding><Onboarding /></DemoGate>} />
-            <Route path="/app/discover" element={<DemoGate><Discover /></DemoGate>} />
-            <Route path="/app/likes" element={<DemoGate><Likes /></DemoGate>} />
-            <Route path="/app/matches" element={<DemoGate><Matches /></DemoGate>} />
-            <Route path="/app/chat/:id" element={<DemoGate><Chat /></DemoGate>} />
-            <Route path="/app/profile" element={<DemoGate><Profile /></DemoGate>} />
-            <Route path="/app/edit-profile" element={<DemoGate><EditProfile /></DemoGate>} />
-            <Route path="/app/settings" element={<DemoGate><Settings /></DemoGate>} />
-            <Route path="/app/plus" element={<DemoGate><Plus /></DemoGate>} />
-            <Route path="/app/notifications" element={<DemoGate><Notifications /></DemoGate>} />
+            <Route path="/onboarding" element={<AuthenticatedRoute onboarding><Onboarding /></AuthenticatedRoute>} />
+            <Route path="/app/discover" element={<AuthenticatedRoute><Discover /></AuthenticatedRoute>} />
+            <Route path="/app/likes" element={<AuthenticatedRoute><Likes /></AuthenticatedRoute>} />
+            <Route path="/app/matches" element={<AuthenticatedRoute><Matches /></AuthenticatedRoute>} />
+            <Route path="/app/chat/:id" element={<AuthenticatedRoute><Chat /></AuthenticatedRoute>} />
+            <Route path="/app/profile" element={<AuthenticatedRoute><Profile /></AuthenticatedRoute>} />
+            <Route path="/app/edit-profile" element={<AuthenticatedRoute><EditProfile /></AuthenticatedRoute>} />
+            <Route path="/app/settings" element={<AuthenticatedRoute><Settings /></AuthenticatedRoute>} />
+            <Route path="/app/plus" element={<AuthenticatedRoute><Plus /></AuthenticatedRoute>} />
+            <Route path="/app/notifications" element={<AuthenticatedRoute><Notifications /></AuthenticatedRoute>} />
             <Route path="/app/moderation" element={<AuthGate><Moderation /></AuthGate>} />
             <Route path="/safety" element={<Safety />} />
             <Route path="/policies/:page" element={<Policies />} />
@@ -57,7 +57,7 @@ function AnimatedRoutes() {
   )
 }
 
-function DemoGate({ children, onboarding = false }) {
+function AuthenticatedRoute({ children, onboarding = false }) {
   const { user, sessionReady } = useAuth()
   if (!sessionReady) return <div className="grid min-h-screen place-items-center bg-cream-50 text-sm text-oxblood-700 dark:bg-night-950 dark:text-night-text" role="status">Restoring your session…</div>
   if (!user) return <Navigate to="/auth" replace />
@@ -79,7 +79,7 @@ function NotFound() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream-50 p-6 text-center dark:bg-night-950">
       <p className="font-display text-8xl text-saffron-500">404</p>
       <h1 className="font-display text-2xl text-oxblood-700 dark:text-night-text">This page stepped out for coffee.</h1>
-      <p className="text-ink-500 dark:text-night-muted">This page is not part of the Tandem prototype. Return home to explore the demo.</p>
+      <p className="text-ink-500 dark:text-night-muted">This page is not available. Return home to continue.</p>
       <a href="/" className="mt-2 inline-flex h-11 items-center rounded-full bg-saffron-500 px-6 text-sm font-semibold text-ink-900 hover:bg-saffron-700 hover:text-white">
         Back home
       </a>
